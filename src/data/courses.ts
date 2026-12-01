@@ -141,7 +141,7 @@ export const EXAM_RULES: string[] = [
   'Each student has up to 2 attempts per quiz; the timer begins once you start.',
   'Selected answers are not marked right or wrong during the quiz.',
   'Submissions close at 00:00.',
-  'Enter your full name and index number accurately before starting.',
+  'Enter your name (and reference number, if available) accurately before starting.',
 ];
 
 export interface FaqItem {

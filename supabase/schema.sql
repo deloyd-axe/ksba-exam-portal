@@ -26,9 +26,12 @@ create table if not exists public.exam_submissions (
   total_questions integer not null check (total_questions >= 1),
   percentage integer not null check (percentage between 0 and 100),
   shield_count integer not null default 0 check (shield_count >= 0),
-  answers jsonb not null default '{}'::jsonb,
-  unique (course_slug, index_number, attempt_number)
+  answers jsonb not null default '{}'::jsonb
 );
+
+create unique index if not exists idx_exam_submissions_unique_ref_attempt
+  on public.exam_submissions (course_slug, index_number, attempt_number)
+  where index_number <> '';
 
 create index if not exists idx_exam_submissions_lookup
   on public.exam_submissions (index_number, course_slug, submitted_at desc);

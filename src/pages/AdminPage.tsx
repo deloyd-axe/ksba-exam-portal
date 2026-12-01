@@ -135,7 +135,11 @@ export function AdminPage() {
   };
 
   const handleResetStudent = async (record: SubmissionRecord) => {
-    await resetStudentCourseAttempts(record.courseSlug, record.student.indexNumber);
+    await resetStudentCourseAttempts(
+      record.courseSlug,
+      record.student.indexNumber,
+      record.student.fullName,
+    );
     await loadAll();
   };
 
@@ -182,7 +186,11 @@ export function AdminPage() {
   const stats = useMemo(() => {
     const total = filteredAndSorted.length;
     const uniqueStudents = new Set(
-      filteredAndSorted.map((r) => r.student.indexNumber.trim().toUpperCase()),
+      filteredAndSorted.map(
+        (r) =>
+          r.student.indexNumber.trim().toUpperCase() ||
+          `NAME:${r.student.fullName.trim().toLowerCase()}`,
+      ),
     ).size;
     const avgPercent =
       total > 0
@@ -233,10 +241,10 @@ export function AdminPage() {
 
   const handleExportCsv = () => {
     const headers = [
-      'Student Name',
-      'Index Number',
+      'Name',
+      'Reference Number',
       'Attempt',
-      'Reference ID',
+      'Receipt ID',
       'Course',
       'Score',
       'Total Questions',
@@ -456,7 +464,7 @@ export function AdminPage() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search name, index number, or reference..."
+                  placeholder="Search name, reference number, or receipt ID..."
                   aria-label="Search student submissions"
                   className="h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white pr-4 pl-10 text-sm font-semibold outline-none focus:border-[#004aad]"
                 />
@@ -503,9 +511,9 @@ export function AdminPage() {
                       <button
                         type="button"
                         aria-description="Sortable"
-                        onClick={() => handleSort('indexNumber', 'Index Number')}
+                        onClick={() => handleSort('indexNumber', 'Reference Number')}
                       >
-                        <span>Index No.</span>
+                        <span>Ref. No.</span>
                         <ArrowUp className="sort-icon h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </th>
@@ -598,7 +606,7 @@ export function AdminPage() {
                             {record.student.fullName}
                           </td>
                           <td className="px-4 py-3.5 font-bold text-[#4e4c47] tabular-nums">
-                            {record.student.indexNumber}
+                            {record.student.indexNumber || '—'}
                           </td>
                           <td className="px-4 py-3.5 font-bold text-[#4e4c47] tabular-nums">
                             #{record.attemptNumber ?? 1}
@@ -641,7 +649,7 @@ export function AdminPage() {
                             <button
                               type="button"
                               onClick={() => void handleResetStudent(record)}
-                              title={`Reset attempts for ${record.student.indexNumber} on this course`}
+                              title={`Reset attempts for ${record.student.indexNumber || record.student.fullName} on this course`}
                               className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#6e6c64] hover:text-[#ba342a]"
                             >
                               <RotateCcw className="h-3.5 w-3.5" strokeWidth={2} />

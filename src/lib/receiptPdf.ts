@@ -182,9 +182,9 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
   });
 
   const rows: Array<[string, string, boolean?]> = [
-    ['Student Name', input.studentName],
-    ['Index Number', input.indexNumber],
-    ['Reference ID', input.submissionRef, true],
+    ['Name', input.studentName],
+    ['Reference Number', input.indexNumber || '—'],
+    ['Receipt ID', input.submissionRef, true],
     ['Attempt', `Attempt ${input.attemptNumber}`],
     ['Questions Answered', `${input.answeredCount} / ${input.totalQuestions}`],
     ['Time Taken', input.durationUsedLabel],

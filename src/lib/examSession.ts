@@ -324,17 +324,36 @@ export async function fetchAllSubmissions(): Promise<SubmissionRecord[]> {
   }
 }
 
-export async function lookupStudentSubmissions(
+function matchesStudentIdentity(
+  student: StudentInfo,
   indexNumber: string,
+  fullName?: string,
+): boolean {
+  const normIndex = indexNumber.trim().toUpperCase();
+  const itemIndex = student.indexNumber.trim().toUpperCase();
+  if (normIndex) {
+    return itemIndex === normIndex;
+  }
+  const normName = (fullName ?? '').trim().toLowerCase();
+  if (!normName) return false;
+  return itemIndex === '' && student.fullName.trim().toLowerCase() === normName;
+}
+
+export async function lookupStudentSubmissions(
+  query: string,
   submissionRef?: string,
 ): Promise<SubmissionRecord[]> {
-  const normIndex = indexNumber.trim().toUpperCase();
+  const normQuery = query.trim().toLowerCase();
   const normRef = submissionRef?.trim().toUpperCase() || '';
   const all = await fetchAllSubmissions();
 
   return all.filter((item) => {
-    if (normIndex && item.student.indexNumber.trim().toUpperCase() !== normIndex) {
-      return false;
+    if (normQuery) {
+      const idxMatch = item.student.indexNumber.trim().toLowerCase() === normQuery;
+      const nameMatch = item.student.fullName.trim().toLowerCase().includes(normQuery);
+      if (!idxMatch && !nameMatch) {
+        return false;
+      }
     }
     if (normRef && item.submissionRef.trim().toUpperCase() !== normRef) {
       return false;
@@ -346,19 +365,20 @@ export async function lookupStudentSubmissions(
 export async function countStudentAttempts(
   courseSlug: string,
   indexNumber: string,
+  fullName?: string,
 ): Promise<number> {
-  const normIndex = indexNumber.trim().toUpperCase();
   const all = await fetchAllSubmissions();
   return all.filter(
     (item) =>
       item.courseSlug === courseSlug &&
-      item.student.indexNumber.trim().toUpperCase() === normIndex,
+      matchesStudentIdentity(item.student, indexNumber, fullName),
   ).length;
 }
 
 export async function resetStudentCourseAttempts(
   courseSlug: string,
   indexNumber: string,
+  fullName?: string,
 ): Promise<void> {
   const normIndex = indexNumber.trim().toUpperCase();
   const local = readLocalSubmissions();
@@ -366,20 +386,20 @@ export async function resetStudentCourseAttempts(
     (item) =>
       !(
         item.courseSlug === courseSlug &&
-        item.student.indexNumber.trim().toUpperCase() === normIndex
+        matchesStudentIdentity(item.student, normIndex, fullName)
       ),
   );
   writeLocalSubmissions(kept);
 
   // Also clear active/submitted session if it belongs to this same student on this browser.
   const currentSession = loadExamSession(courseSlug);
-  if (currentSession?.student.indexNumber.trim().toUpperCase() === normIndex) {
+  if (currentSession && matchesStudentIdentity(currentSession.student, normIndex, fullName)) {
     clearExamSession(courseSlug);
   }
 
   if (isSupabaseConfigured()) {
     try {
-      await supabaseDeleteStudentCourseAttempts(courseSlug, normIndex);
+      await supabaseDeleteStudentCourseAttempts(courseSlug, normIndex, fullName);
       return;
     } catch {
       return;

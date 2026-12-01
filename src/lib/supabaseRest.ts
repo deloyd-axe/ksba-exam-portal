@@ -90,7 +90,7 @@ export async function supabaseInsertSubmission(record: SubmissionRecord): Promis
   };
 
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/exam_submissions?on_conflict=course_slug,index_number,attempt_number`,
+    `${SUPABASE_URL}/rest/v1/exam_submissions?on_conflict=submission_ref`,
     {
       method: 'POST',
       headers: headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
@@ -114,12 +114,16 @@ export async function supabaseFetchSubmissions(): Promise<SubmissionRecord[] | n
 export async function supabaseDeleteStudentCourseAttempts(
   courseSlug: string,
   indexNumber: string,
+  fullName?: string,
 ): Promise<boolean> {
   if (!isSupabaseConfigured()) return false;
   const params = new URLSearchParams({
     course_slug: `eq.${courseSlug}`,
     index_number: `eq.${indexNumber}`,
   });
+  if (!indexNumber && fullName) {
+    params.set('student_name', `ilike.${fullName.trim()}`);
+  }
   const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_submissions?${params.toString()}`, {
     method: 'DELETE',
     headers: headers(),

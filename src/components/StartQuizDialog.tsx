@@ -38,8 +38,9 @@ export function StartQuizDialog({
   const [checkingAttempts, setCheckingAttempts] = useState(false);
   const [attemptLimitError, setAttemptLimitError] = useState('');
 
-  const nameValid = fullName.trim().length >= 3;
-  const indexValid = /^[A-Za-z0-9-]{5,15}$/.test(indexNumber.trim());
+  const nameValid = fullName.trim().length >= 2;
+  const trimmedIndex = indexNumber.trim();
+  const indexValid = trimmedIndex === '' || /^[A-Za-z0-9-]{5,15}$/.test(trimmedIndex);
 
   const showNameError = (nameTouched || submitAttempted) && !nameValid;
   const showIndexError = (indexTouched || submitAttempted) && !indexValid;
@@ -93,12 +94,13 @@ export function StartQuizDialog({
     }
 
     const normalizedIndex = indexNumber.trim().toUpperCase();
+    const trimmedName = fullName.trim();
     setCheckingAttempts(true);
     try {
-      const priorAttempts = await countStudentAttempts(course.slug, normalizedIndex);
+      const priorAttempts = await countStudentAttempts(course.slug, normalizedIndex, trimmedName);
       if (priorAttempts >= maxAttempts) {
         setAttemptLimitError(
-          `Maximum ${maxAttempts} attempts reached for ${normalizedIndex}.`,
+          `Maximum ${maxAttempts} attempts reached for ${normalizedIndex || trimmedName}.`,
         );
         return;
       }
@@ -111,7 +113,7 @@ export function StartQuizDialog({
       onStart(
         course,
         {
-          fullName: fullName.trim(),
+          fullName: trimmedName,
           indexNumber: normalizedIndex,
         },
         durationMinutes,
@@ -153,13 +155,13 @@ export function StartQuizDialog({
           <div className="mt-5 space-y-4 sm:mt-6">
             <div>
               <label htmlFor={nameInputId} className="block text-sm font-bold text-[#1a1917]">
-                Full Name
+                Name <span className="text-[#ba342a]" aria-hidden="true">*</span>
               </label>
               <input
                 id={nameInputId}
                 type="text"
                 required
-                minLength={3}
+                minLength={2}
                 autoFocus
                 autoComplete="name"
                 autoCapitalize="words"
@@ -174,19 +176,19 @@ export function StartQuizDialog({
               />
               {showNameError && (
                 <p id={nameErrorId} className="mt-1 text-xs font-semibold text-[#ba342a]">
-                  Enter your full name.
+                  Enter your name.
                 </p>
               )}
             </div>
 
             <div>
               <label htmlFor={indexInputId} className="block text-sm font-bold text-[#1a1917]">
-                Index Number
+                Reference Number <span className="text-[#ba342a]" aria-hidden="true">*</span>{' '}
+                <span className="font-semibold text-[#6e6c64]">(optional)</span>
               </label>
               <input
                 id={indexInputId}
                 type="text"
-                required
                 pattern="[A-Za-z0-9\-]{5,15}"
                 autoComplete="off"
                 autoCapitalize="characters"
@@ -206,7 +208,7 @@ export function StartQuizDialog({
               />
               {showIndexError && (
                 <p id={indexErrorId} className="mt-1 text-xs font-semibold text-[#ba342a]">
-                  Enter a valid index number.
+                  Enter a valid reference number or leave blank.
                 </p>
               )}
             </div>

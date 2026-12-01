@@ -347,7 +347,11 @@ export function QuizPage() {
 
   const handleRetake = async () => {
     if (!course || !session || !courseConfig) return;
-    const priorAttempts = await countStudentAttempts(course.slug, session.student.indexNumber);
+    const priorAttempts = await countStudentAttempts(
+      course.slug,
+      session.student.indexNumber,
+      session.student.fullName,
+    );
     if (priorAttempts >= courseConfig.maxAttempts) {
       return;
     }
@@ -454,8 +458,9 @@ export function QuizPage() {
 
   // Direct-URL Check-In
   if (!session) {
-    const nameValid = fullName.trim().length >= 3;
-    const indexValid = /^[A-Za-z0-9-]{5,15}$/.test(indexNumber.trim());
+    const nameValid = fullName.trim().length >= 2;
+    const trimmedIndex = indexNumber.trim();
+    const indexValid = trimmedIndex === '' || /^[A-Za-z0-9-]{5,15}$/.test(trimmedIndex);
     const showNameError = (nameTouched || checkInAttempted) && !nameValid;
     const showIndexError = (indexTouched || checkInAttempted) && !indexValid;
 
@@ -466,19 +471,24 @@ export function QuizPage() {
       if (!nameValid || !indexValid || !acceptedTimer) return;
 
       const normalizedIndex = indexNumber.trim().toUpperCase();
+      const trimmedName = fullName.trim();
       setCheckingAttempts(true);
       try {
-        const priorAttempts = await countStudentAttempts(course.slug, normalizedIndex);
+        const priorAttempts = await countStudentAttempts(
+          course.slug,
+          normalizedIndex,
+          trimmedName,
+        );
         if (priorAttempts >= courseConfig.maxAttempts) {
           setAttemptLimitError(
-            `Maximum ${courseConfig.maxAttempts} attempts reached for ${normalizedIndex}.`,
+            `Maximum ${courseConfig.maxAttempts} attempts reached for ${normalizedIndex || trimmedName}.`,
           );
           return;
         }
 
         const created = createExamSession(
           course,
-          { fullName: fullName.trim(), indexNumber: normalizedIndex },
+          { fullName: trimmedName, indexNumber: normalizedIndex },
           courseConfig.durationMinutes,
           priorAttempts + 1,
         );
@@ -520,13 +530,13 @@ export function QuizPage() {
           <form onSubmit={handleDirectStart} noValidate className="mt-8 space-y-4">
             <div>
               <label htmlFor={nameId} className="block text-sm font-bold">
-                Full Name
+                Name <span className="text-[#ba342a]" aria-hidden="true">*</span>
               </label>
               <input
                 id={nameId}
                 type="text"
                 required
-                minLength={3}
+                minLength={2}
                 autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -536,18 +546,18 @@ export function QuizPage() {
                 className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
               />
               {showNameError && (
-                <p className="mt-1 text-xs font-semibold text-[#ba342a]">Enter your full name.</p>
+                <p className="mt-1 text-xs font-semibold text-[#ba342a]">Enter your name.</p>
               )}
             </div>
 
             <div>
               <label htmlFor={indexId} className="block text-sm font-bold">
-                Index Number
+                Reference Number <span className="text-[#ba342a]" aria-hidden="true">*</span>{' '}
+                <span className="font-semibold text-[#6e6c64]">(optional)</span>
               </label>
               <input
                 id={indexId}
                 type="text"
-                required
                 pattern="[A-Za-z0-9\-]{5,15}"
                 autoComplete="off"
                 autoCapitalize="characters"
@@ -565,7 +575,7 @@ export function QuizPage() {
               />
               {showIndexError && (
                 <p className="mt-1 text-xs font-semibold text-[#ba342a]">
-                  Enter a valid index number.
+                  Enter a valid reference number or leave blank.
                 </p>
               )}
             </div>
@@ -684,12 +694,14 @@ export function QuizPage() {
 
             <dl className="mt-8 divide-y divide-black/[0.07] border-y border-black/[0.07] text-sm">
               <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Student</dt>
+                <dt className="font-semibold text-[#6e6c64]">Name</dt>
                 <dd className="font-extrabold">{session.student.fullName}</dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Index Number</dt>
-                <dd className="font-extrabold tabular-nums">{session.student.indexNumber}</dd>
+                <dt className="font-semibold text-[#6e6c64]">Reference Number</dt>
+                <dd className="font-extrabold tabular-nums">
+                  {session.student.indexNumber || '—'}
+                </dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
                 <dt className="font-semibold text-[#6e6c64]">Attempts</dt>
@@ -698,7 +710,7 @@ export function QuizPage() {
                 </dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Reference</dt>
+                <dt className="font-semibold text-[#6e6c64]">Receipt ID</dt>
                 <dd className="font-extrabold text-[#004aad] tabular-nums">
                   {session.submissionRef}
                 </dd>
@@ -871,7 +883,8 @@ export function QuizPage() {
                 {course.title}
               </p>
               <p className="truncate text-[11px] font-semibold text-[#6e6c64] tabular-nums sm:text-xs">
-                {session.student.fullName} · {session.student.indexNumber} · Attempt{' '}
+                {session.student.fullName}
+                {session.student.indexNumber ? ` · ${session.student.indexNumber}` : ''} · Attempt{' '}
                 {session.attemptNumber ?? 1}/{courseConfig.maxAttempts}
               </p>
             </div>

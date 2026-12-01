@@ -28,9 +28,10 @@ export function ResultsPage() {
 
   const handleLookup = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const trimmedIndex = indexNumber.trim();
-    if (!/^[A-Za-z0-9-]{5,15}$/.test(trimmedIndex)) {
-      setError('Enter a valid index number.');
+    const trimmedQuery = indexNumber.trim();
+    const trimmedRef = submissionRef.trim();
+    if (trimmedQuery.length < 2 && trimmedRef.length < 4) {
+      setError('Enter your reference number, name, or receipt ID.');
       return;
     }
 
@@ -38,7 +39,7 @@ export function ResultsPage() {
     setSearching(true);
     try {
       const [found, latestConfigs] = await Promise.all([
-        lookupStudentSubmissions(trimmedIndex, submissionRef.trim()),
+        lookupStudentSubmissions(trimmedQuery, trimmedRef),
         fetchCourseConfigs(),
       ]);
       setConfigs(latestConfigs);
@@ -102,27 +103,24 @@ export function ResultsPage() {
           >
             <div>
               <label htmlFor={indexId} className="block text-sm font-bold">
-                Index Number
+                Reference Number or Name
               </label>
               <input
                 id={indexId}
                 type="text"
-                required
-                pattern="[A-Za-z0-9\-]{5,15}"
-                autoCapitalize="characters"
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="search"
                 value={indexNumber}
                 onChange={(e) => setIndexNumber(e.target.value)}
-                placeholder="2094812"
-                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
+                placeholder="2094812 or Kwame Mensah"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
               />
             </div>
 
             <div>
               <label htmlFor={refId} className="block text-sm font-bold">
-                Reference <span className="font-semibold text-[#6e6c64]">(optional)</span>
+                Receipt ID <span className="font-semibold text-[#6e6c64]">(optional)</span>
               </label>
               <input
                 id={refId}
@@ -155,7 +153,7 @@ export function ResultsPage() {
             <div className="mt-10 border-t border-black/[0.08]">
               {results.length === 0 ? (
                 <p className="py-10 text-sm font-semibold text-[#6e6c64]">
-                  No submitted results found for {indexNumber.trim().toUpperCase()}.
+                  No submitted results found for {(indexNumber.trim() || submissionRef.trim()).toUpperCase()}.
                 </p>
               ) : (
                 <ul className="divide-y divide-black/[0.08]">
