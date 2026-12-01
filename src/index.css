@@ -286,11 +286,17 @@ dialog[open] {
   }
 }
 
-/* Exam content protection: blocks selection, callouts, and printing of active questions */
+/* Exam content protection: blocks selection, callouts, printing, and hides sheet synchronously on capture */
 .exam-protected {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+html.exam-blackout-active .exam-sheet-content {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 @media print {

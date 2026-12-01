@@ -24,6 +24,7 @@ import {
 import { useExamProtection } from '../lib/examProtection';
 import { SubmitQuizDialog } from '../components/SubmitQuizDialog';
 import { ClosingSection } from '../components/ClosingSection';
+import { ExamWatermark } from '../components/ExamWatermark';
 import type { CourseConfigMap, ExamSession, OptionKey, SubmissionRecord } from '../types/exam';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
@@ -857,18 +858,34 @@ export function QuizPage() {
           className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-white px-6 text-center"
         >
           <p className="text-lg font-black text-[#1a1917]">Exam view paused</p>
-          <p className="mt-1.5 text-sm font-semibold text-[#6e6c64]">
-            Copying and screenshots are disabled. Click anywhere to return to your quiz.
+          <p className="mt-1.5 max-w-[360px] text-sm font-semibold text-[#6e6c64]">
+            Screenshots, copying, and app switching are restricted during this exam. Tap below to
+            return to your quiz.
           </p>
+          {(session.shieldCount ?? 0) > 0 && (
+            <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[#ba342a] tabular-nums">
+              Integrity notice #{session.shieldCount} logged
+            </p>
+          )}
           <button
             type="button"
-            onClick={dismissShield}
+            onClick={(e) => {
+              e.stopPropagation();
+              dismissShield();
+            }}
             className="btn-press mt-6 h-11 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88]"
           >
             Resume Quiz
           </button>
         </div>
       )}
+
+      <div className="exam-sheet-content">
+      <ExamWatermark
+        studentName={session.student.fullName}
+        referenceNumber={session.student.indexNumber}
+        attemptNumber={session.attemptNumber ?? 1}
+      />
 
       <header className="sticky top-0 z-30 border-b border-black/[0.08] bg-white pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-3 px-4 sm:h-16 sm:gap-6 sm:px-6 lg:px-10">
@@ -1127,6 +1144,7 @@ export function QuizPage() {
           </div>
         </nav>
       </main>
+      </div>
 
       <SubmitQuizDialog
         open={submitModalOpen}
