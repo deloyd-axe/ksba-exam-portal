@@ -1,0 +1,1066 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Clock, Download, RotateCcw } from 'lucide-react';
+import { getCourseBySlug } from '../data/courses';
+import {
+  clearExamSession,
+  countAnswered,
+  countStudentAttempts,
+  createExamSession,
+  fetchCourseConfigs,
+  formatCountdown,
+  formatDurationUsed,
+  generateSubmissionRef,
+  getOrderedQuestions,
+  getRemainingMs,
+  gradeAnswers,
+  loadExamSession,
+  postSubmissionToServer,
+  recordSubmission,
+  resolveCourseConfig,
+  saveExamSession,
+} from '../lib/examSession';
+import { useExamProtection } from '../lib/examProtection';
+import { SubmitQuizDialog } from '../components/SubmitQuizDialog';
+import { ClosingSection } from '../components/ClosingSection';
+import type { CourseConfigMap, ExamSession, OptionKey, SubmissionRecord } from '../types/exam';
+
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+const ONE_MINUTE_MS = 60 * 1000;
+const DISPLAY_LETTERS: OptionKey[] = ['A', 'B', 'C', 'D', 'E'];
+
+export function QuizPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const course = useMemo(() => getCourseBySlug(slug), [slug]);
+
+  const [configs, setConfigs] = useState<CourseConfigMap>({});
+  const [session, setSession] = useState<ExamSession | null>(() =>
+    course ? loadExamSession(course.slug) : null,
+  );
+  const [remainingMs, setRemainingMs] = useState<number>(() =>
+    session && session.status === 'active' ? getRemainingMs(session.deadlineAt) : 0,
+  );
+  const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [retryingSync, setRetryingSync] = useState(false);
+
+  // Direct-URL check-in state
+  const [fullName, setFullName] = useState('');
+  const [indexNumber, setIndexNumber] = useState('');
+  const [acceptedTimer, setAcceptedTimer] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [indexTouched, setIndexTouched] = useState(false);
+  const [checkInAttempted, setCheckInAttempted] = useState(false);
+  const [checkingAttempts, setCheckingAttempts] = useState(false);
+  const [attemptLimitError, setAttemptLimitError] = useState('');
+
+  const warnedFiveRef = useRef(false);
+  const warnedOneRef = useRef(false);
+  const nameId = useId();
+  const indexId = useId();
+
+  const courseConfig = useMemo(
+    () => (course ? resolveCourseConfig(course, configs) : null),
+    [course, configs],
+  );
+
+  useEffect(() => {
+    void fetchCourseConfigs().then(setConfigs);
+  }, []);
+
+  const handleShieldTriggered = useCallback(() => {
+    setSession((prev) => {
+      if (!prev || prev.status !== 'active') return prev;
+      const updated: ExamSession = {
+        ...prev,
+        shieldCount: (prev.shieldCount ?? 0) + 1,
+      };
+      saveExamSession(updated);
+      return updated;
+    });
+  }, []);
+
+  const { isShielded, dismissShield } = useExamProtection(
+    session?.status === 'active',
+    handleShieldTriggered,
+  );
+
+  useEffect(() => {
+    if (!course) return;
+    const loaded = loadExamSession(course.slug);
+    setSession(loaded);
+    setRemainingMs(loaded && loaded.status === 'active' ? getRemainingMs(loaded.deadlineAt) : 0);
+    setSubmitModalOpen(false);
+    warnedFiveRef.current = false;
+    warnedOneRef.current = false;
+  }, [course]);
+
+  useEffect(() => {
+    if (!session || session.status !== 'active') return;
+
+    const tick = () => {
+      const left = getRemainingMs(session.deadlineAt);
+      setRemainingMs(left);
+
+      if (left <= FIVE_MINUTES_MS && left > ONE_MINUTE_MS && !warnedFiveRef.current) {
+        warnedFiveRef.current = true;
+        setLiveAnnouncement('Five minutes remaining.');
+      }
+
+      if (left <= ONE_MINUTE_MS && left > 0 && !warnedOneRef.current) {
+        warnedOneRef.current = true;
+        setLiveAnnouncement('Under one minute remaining. Submit before zero.');
+      }
+
+      if (left <= 0) {
+        setSubmitModalOpen(false);
+        setSession((prev) => {
+          if (!prev || prev.status !== 'active') return prev;
+          const expired: ExamSession = { ...prev, status: 'expired' };
+          saveExamSession(expired);
+          return expired;
+        });
+        setLiveAnnouncement('Time expired. Submissions closed.');
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [session?.status, session?.deadlineAt]);
+
+  useEffect(() => {
+    if (session?.status !== 'active') return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [session?.status]);
+
+  const handleSelectOption = useCallback((questionId: number, originalOptionKey: OptionKey) => {
+    setSession((prev) => {
+      if (!prev || prev.status !== 'active') return prev;
+      if (Date.now() >= prev.deadlineAt) {
+        const expired: ExamSession = { ...prev, status: 'expired' };
+        saveExamSession(expired);
+        return expired;
+      }
+      const next: ExamSession = {
+        ...prev,
+        answers: {
+          ...prev.answers,
+          [questionId]: originalOptionKey,
+        },
+      };
+      saveExamSession(next);
+      return next;
+    });
+  }, []);
+
+  const handleGoToPage = useCallback(
+    (nextPage: number) => {
+      if (!course) return;
+      const totalPages = Math.ceil(course.questions.length / course.questionsPerPage);
+      const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+      setSession((prev) => {
+        if (!prev || prev.status !== 'active') return prev;
+        const updated: ExamSession = { ...prev, currentPage: clamped };
+        saveExamSession(updated);
+        return updated;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [course],
+  );
+
+  const handleConfirmSubmit = useCallback(() => {
+    if (!course || !courseConfig) return;
+    setSubmitModalOpen(false);
+
+    let pendingRecord: SubmissionRecord | null = null;
+
+    setSession((prev) => {
+      if (!prev || prev.status !== 'active') return prev;
+
+      const now = Date.now();
+      if (now >= prev.deadlineAt) {
+        const expired: ExamSession = { ...prev, status: 'expired' };
+        saveExamSession(expired);
+        return expired;
+      }
+
+      const submissionRef = generateSubmissionRef(course.slug);
+      const { score, totalQuestions, percentage } = gradeAnswers(course.questions, prev.answers);
+
+      const submitted: ExamSession = {
+        ...prev,
+        status: 'submitted',
+        submittedAt: now,
+        submissionRef,
+        score,
+        totalQuestions,
+        percentage,
+        scoreReleaseAtSubmit: courseConfig.scoreRelease,
+        syncStatus: 'pending',
+      };
+      saveExamSession(submitted);
+
+      pendingRecord = {
+        submissionRef,
+        courseSlug: course.slug,
+        courseTitle: course.title,
+        student: prev.student,
+        attemptNumber: prev.attemptNumber ?? 1,
+        startedAt: prev.startedAt,
+        submittedAt: now,
+        durationUsedSeconds: Math.max(1, Math.round((now - prev.startedAt) / 1000)),
+        answeredCount: countAnswered(prev.answers),
+        score,
+        totalQuestions,
+        percentage,
+        shieldCount: prev.shieldCount ?? 0,
+        answers: prev.answers,
+      };
+      return submitted;
+    });
+
+    if (pendingRecord) {
+      const recordToSend: SubmissionRecord = pendingRecord;
+      void recordSubmission(recordToSend).then((ok) => {
+        setSession((current) => {
+          if (!current || current.submissionRef !== recordToSend.submissionRef) return current;
+          const updated: ExamSession = {
+            ...current,
+            syncStatus: ok ? 'synced' : 'pending',
+          };
+          saveExamSession(updated);
+          return updated;
+        });
+      });
+    }
+  }, [course, courseConfig]);
+
+  const handleRetrySync = async () => {
+    if (!course || !session || session.status !== 'submitted' || !session.submittedAt || !session.submissionRef) {
+      return;
+    }
+    setRetryingSync(true);
+    try {
+      const grade =
+        typeof session.score === 'number'
+          ? {
+              score: session.score,
+              totalQuestions: session.totalQuestions ?? course.questions.length,
+              percentage: session.percentage ?? 0,
+            }
+          : gradeAnswers(course.questions, session.answers);
+
+      const ok = await postSubmissionToServer({
+        submissionRef: session.submissionRef,
+        courseSlug: course.slug,
+        courseTitle: course.title,
+        student: session.student,
+        attemptNumber: session.attemptNumber ?? 1,
+        startedAt: session.startedAt,
+        submittedAt: session.submittedAt,
+        durationUsedSeconds: Math.max(
+          1,
+          Math.round((session.submittedAt - session.startedAt) / 1000),
+        ),
+        answeredCount: countAnswered(session.answers),
+        score: grade.score,
+        totalQuestions: grade.totalQuestions,
+        percentage: grade.percentage,
+        shieldCount: session.shieldCount ?? 0,
+        answers: session.answers,
+      });
+
+      if (ok) {
+        const updated: ExamSession = { ...session, syncStatus: 'synced' };
+        saveExamSession(updated);
+        setSession(updated);
+      }
+    } finally {
+      setRetryingSync(false);
+    }
+  };
+
+  const handleRetake = async () => {
+    if (!course || !session || !courseConfig) return;
+    const priorAttempts = await countStudentAttempts(course.slug, session.student.indexNumber);
+    if (priorAttempts >= courseConfig.maxAttempts) {
+      return;
+    }
+    clearExamSession(course.slug);
+    const fresh = createExamSession(
+      course,
+      session.student,
+      courseConfig.durationMinutes,
+      priorAttempts + 1,
+    );
+    warnedFiveRef.current = false;
+    warnedOneRef.current = false;
+    setSession(fresh);
+    setRemainingMs(getRemainingMs(fresh.deadlineAt));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDownloadReceipt = async (scoreVisible: boolean) => {
+    if (!course || !session || session.status !== 'submitted' || !session.submittedAt || !courseConfig) {
+      return;
+    }
+    const computed =
+      typeof session.score === 'number'
+        ? {
+            score: session.score,
+            totalQuestions: session.totalQuestions ?? course.questions.length,
+            percentage: session.percentage ?? 0,
+          }
+        : gradeAnswers(course.questions, session.answers);
+
+    const { downloadResultReceiptPdf } = await import('../lib/receiptPdf');
+    await downloadResultReceiptPdf({
+      submissionRef: session.submissionRef ?? course.slug,
+      courseTitle: course.title,
+      studentName: session.student.fullName,
+      indexNumber: session.student.indexNumber,
+      attemptNumber: session.attemptNumber ?? 1,
+      maxAttempts: courseConfig.maxAttempts,
+      answeredCount: countAnswered(session.answers),
+      totalQuestions: computed.totalQuestions,
+      durationUsedLabel: formatDurationUsed(session.startedAt, session.submittedAt),
+      submittedAt: session.submittedAt,
+      scoreVisible,
+      score: computed.score,
+      percentage: computed.percentage,
+    });
+  };
+
+  if (!course || !courseConfig) {
+    return (
+      <main className="flex min-h-[100svh] flex-col items-center justify-center bg-white px-6 text-center text-[#1a1917]">
+        <h1 className="text-2xl font-black">Quiz not found</h1>
+        <Link
+          to="/"
+          className="btn-press mt-6 inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+          Back to Quizzes
+        </Link>
+      </main>
+    );
+  }
+
+  // Closed Gate when no active/submitted session exists
+  if (!session && !courseConfig.isOpen) {
+    return (
+      <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
+        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between">
+            <Link to="/">
+              <img
+                src="/images/ksb-logo-horizontal.png"
+                alt="KNUST School of Business"
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-14">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#6e6c64]">
+            Closed
+          </p>
+          <h1 className="mt-2 text-2xl font-black leading-snug">{course.title}</h1>
+          <p className="mt-2 text-sm font-semibold text-[#4e4c47]">
+            This quiz is not currently open for attempts.
+          </p>
+          <div className="mt-8 flex items-center gap-4">
+            <Link
+              to="/#quizzes"
+              className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              Back to Quizzes
+            </Link>
+            <Link to="/results" className="text-sm font-bold text-[#004aad] hover:underline">
+              Check Results
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Direct-URL Check-In
+  if (!session) {
+    const nameValid = fullName.trim().length >= 3;
+    const indexValid = /^[A-Za-z0-9-]{5,15}$/.test(indexNumber.trim());
+    const showNameError = (nameTouched || checkInAttempted) && !nameValid;
+    const showIndexError = (indexTouched || checkInAttempted) && !indexValid;
+
+    const handleDirectStart = async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setCheckInAttempted(true);
+      setAttemptLimitError('');
+      if (!nameValid || !indexValid || !acceptedTimer) return;
+
+      const normalizedIndex = indexNumber.trim().toUpperCase();
+      setCheckingAttempts(true);
+      try {
+        const priorAttempts = await countStudentAttempts(course.slug, normalizedIndex);
+        if (priorAttempts >= courseConfig.maxAttempts) {
+          setAttemptLimitError(
+            `Maximum ${courseConfig.maxAttempts} attempts reached for ${normalizedIndex}.`,
+          );
+          return;
+        }
+
+        const created = createExamSession(
+          course,
+          { fullName: fullName.trim(), indexNumber: normalizedIndex },
+          courseConfig.durationMinutes,
+          priorAttempts + 1,
+        );
+        setSession(created);
+        setRemainingMs(getRemainingMs(created.deadlineAt));
+      } finally {
+        setCheckingAttempts(false);
+      }
+    };
+
+    return (
+      <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
+        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between">
+            <Link to="/">
+              <img
+                src="/images/ksb-logo-horizontal.png"
+                alt="KNUST School of Business"
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+            <Link
+              to="/#quizzes"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4e4c47] hover:text-[#004aad]"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              Quizzes
+            </Link>
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-6 py-12">
+          <h1 className="text-2xl font-black leading-snug">{course.title}</h1>
+          <p className="mt-1.5 text-sm font-semibold text-[#6e6c64] tabular-nums">
+            {courseConfig.durationMinutes} minutes · {course.questions.length} questions ·{' '}
+            {courseConfig.maxAttempts} attempts max
+          </p>
+
+          <form onSubmit={handleDirectStart} noValidate className="mt-8 space-y-4">
+            <div>
+              <label htmlFor={nameId} className="block text-sm font-bold">
+                Full Name
+              </label>
+              <input
+                id={nameId}
+                type="text"
+                required
+                minLength={3}
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                onBlur={() => setNameTouched(true)}
+                aria-invalid={showNameError ? 'true' : 'false'}
+                placeholder="Kwame Mensah"
+                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-sm font-semibold outline-none focus:border-[#004aad]"
+              />
+              {showNameError && (
+                <p className="mt-1 text-xs font-semibold text-[#ba342a]">Enter your full name.</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor={indexId} className="block text-sm font-bold">
+                Index Number
+              </label>
+              <input
+                id={indexId}
+                type="text"
+                required
+                pattern="[A-Za-z0-9\-]{5,15}"
+                autoComplete="off"
+                value={indexNumber}
+                onChange={(e) => {
+                  setIndexNumber(e.target.value);
+                  setAttemptLimitError('');
+                }}
+                onBlur={() => setIndexTouched(true)}
+                aria-invalid={showIndexError ? 'true' : 'false'}
+                placeholder="2094812"
+                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-sm font-semibold uppercase outline-none focus:border-[#004aad]"
+              />
+              {showIndexError && (
+                <p className="mt-1 text-xs font-semibold text-[#ba342a]">
+                  Enter a valid index number.
+                </p>
+              )}
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 pt-1 text-sm font-semibold text-[#4e4c47]">
+              <input
+                type="checkbox"
+                checked={acceptedTimer}
+                onChange={(e) => setAcceptedTimer(e.target.checked)}
+                className="ksb-check h-4 w-4 shrink-0"
+              />
+              <span>Start the {courseConfig.durationMinutes}-minute timer now.</span>
+            </label>
+            {checkInAttempted && !acceptedTimer && (
+              <p className="text-xs font-semibold text-[#ba342a]">Confirm the timer to continue.</p>
+            )}
+
+            {attemptLimitError && (
+              <p className="text-xs font-semibold text-[#ba342a]">
+                {attemptLimitError}{' '}
+                <Link to="/results" className="text-[#004aad] underline underline-offset-2">
+                  View results
+                </Link>
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-4">
+              <Link
+                to="/"
+                className="btn-press inline-flex h-11 items-center rounded-[10px] border border-[#d7d4cd] bg-white px-5 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+              >
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                disabled={checkingAttempts}
+                className="btn-press h-11 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] disabled:opacity-50"
+              >
+                {checkingAttempts ? 'Starting…' : 'Start Quiz'}
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    );
+  }
+
+  // Submitted Confirmation — publishes grade (or holds if Admin enabled Hold) + 2-attempt retake choice
+  if (session.status === 'submitted') {
+    const answeredCount = countAnswered(session.answers);
+    const attemptNumber = session.attemptNumber ?? 1;
+    const canRetake = attemptNumber < courseConfig.maxAttempts && courseConfig.isOpen;
+    const scoreVisible = courseConfig.scoreRelease === 'immediate';
+    const grade =
+      typeof session.score === 'number'
+        ? {
+            score: session.score,
+            totalQuestions: session.totalQuestions ?? course.questions.length,
+            percentage: session.percentage ?? 0,
+          }
+        : gradeAnswers(course.questions, session.answers);
+
+    return (
+      <div className="bg-white text-[#1a1917]">
+        <div className="flex min-h-[100svh] flex-col">
+          <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
+            <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
+              <Link to="/">
+                <img
+                  src="/images/ksb-logo-horizontal.png"
+                  alt="KNUST School of Business"
+                  className="h-7 w-auto object-contain sm:h-9"
+                />
+              </Link>
+              <Link to="/results" className="text-sm font-bold text-[#4e4c47] hover:text-[#004aad]">
+                Results Lookup
+              </Link>
+            </div>
+          </header>
+
+          <main className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-14">
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#004aad] tabular-nums">
+              Attempt {attemptNumber} of {courseConfig.maxAttempts}
+            </p>
+            <h1 className="mt-2 text-2xl font-black leading-snug">{course.title}</h1>
+
+            {scoreVisible ? (
+              <div className="mt-7 flex items-baseline gap-4">
+                <span className="text-5xl font-black tracking-tight text-[#1a1917] tabular-nums">
+                  {grade.score}
+                  <span className="text-2xl font-extrabold text-[#6e6c64]">
+                    {' '}
+                    / {grade.totalQuestions}
+                  </span>
+                </span>
+                <span className="text-xl font-extrabold text-[#004aad] tabular-nums">
+                  {grade.percentage}%
+                </span>
+              </div>
+            ) : (
+              <p className="mt-5 text-sm font-bold text-[#4e4c47]">
+                Submission recorded. Scores will appear in Results Lookup once released.
+              </p>
+            )}
+
+            {session.syncStatus === 'pending' && (
+              <div className="mt-4 flex items-center justify-between gap-3 border-y border-[#e9d8b4] py-2.5 text-xs font-bold text-[#7c4b0b]">
+                <span>Saved locally — waiting to sync with server.</span>
+                <button
+                  type="button"
+                  disabled={retryingSync}
+                  onClick={() => void handleRetrySync()}
+                  className="text-[#004aad] underline underline-offset-2"
+                >
+                  {retryingSync ? 'Syncing…' : 'Retry sync'}
+                </button>
+              </div>
+            )}
+
+            <dl className="mt-8 divide-y divide-black/[0.07] border-y border-black/[0.07] text-sm">
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Student</dt>
+                <dd className="font-extrabold">{session.student.fullName}</dd>
+              </div>
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Index Number</dt>
+                <dd className="font-extrabold tabular-nums">{session.student.indexNumber}</dd>
+              </div>
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Reference</dt>
+                <dd className="font-extrabold text-[#004aad] tabular-nums">
+                  {session.submissionRef}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Answered</dt>
+                <dd className="font-extrabold tabular-nums">
+                  {answeredCount} / {grade.totalQuestions}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Time Taken</dt>
+                <dd className="font-extrabold tabular-nums">
+                  {session.submittedAt
+                    ? formatDurationUsed(session.startedAt, session.submittedAt)
+                    : '—'}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to="/"
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                Keep Result
+              </Link>
+
+              {canRetake && (
+                <button
+                  type="button"
+                  onClick={() => void handleRetake()}
+                  className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#004aad] bg-white px-5 text-sm font-bold text-[#004aad] hover:bg-[#eef5ff]"
+                >
+                  <RotateCcw className="h-4 w-4" strokeWidth={2} />
+                  Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void handleDownloadReceipt(scoreVisible)}
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+              >
+                <Download className="h-4 w-4" strokeWidth={2} />
+                Download PDF
+              </button>
+            </div>
+          </main>
+        </div>
+
+        <ClosingSection />
+      </div>
+    );
+  }
+
+  // Expired Cutoff — allows Retake if Attempt 1 of 2
+  if (session.status === 'expired') {
+    const attemptNumber = session.attemptNumber ?? 1;
+    const canRetake = attemptNumber < courseConfig.maxAttempts && courseConfig.isOpen;
+
+    return (
+      <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
+        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between">
+            <Link to="/">
+              <img
+                src="/images/ksb-logo-horizontal.png"
+                alt="KNUST School of Business"
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-[500px] flex-1 flex-col justify-center px-6 py-14">
+          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#ba342a] tabular-nums">
+            00:00 · Time Expired
+          </p>
+          <h1 className="mt-2 text-2xl font-black">Submission not accepted</h1>
+          <p className="mt-2 text-sm font-semibold text-[#4e4c47]">
+            The {courseConfig.durationMinutes}-minute limit for {course.title} ended before
+            submission.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              to="/"
+              className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              Back to Quizzes
+            </Link>
+            {canRetake && (
+              <button
+                type="button"
+                onClick={() => void handleRetake()}
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4]"
+              >
+                <RotateCcw className="h-4 w-4" strokeWidth={2} />
+                Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
+              </button>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Active Timed Quiz — Shuffled Questions & Options, Pure White Unboxed Exam Sheet
+  const orderedQuestions = getOrderedQuestions(course, session);
+  const totalQuestions = orderedQuestions.length;
+  const perPage = course.questionsPerPage;
+  const totalPages = Math.ceil(totalQuestions / perPage);
+  const currentPage = Math.max(0, Math.min(totalPages - 1, session.currentPage));
+  const startIndex = currentPage * perPage;
+  const pageQuestions = orderedQuestions.slice(startIndex, startIndex + perPage);
+  const answeredCount = countAnswered(session.answers);
+  const isLastPage = currentPage === totalPages - 1;
+
+  const firstUnansweredIdx = orderedQuestions.findIndex((q) => !session.answers[q.id]);
+  const firstUnansweredNumber = firstUnansweredIdx >= 0 ? firstUnansweredIdx + 1 : null;
+
+  const isCritical = remainingMs <= ONE_MINUTE_MS;
+  const isWarning = remainingMs <= FIVE_MINUTES_MS && !isCritical;
+
+  const handleJumpToUnanswered = () => {
+    setSubmitModalOpen(false);
+    if (firstUnansweredIdx >= 0) {
+      handleGoToPage(Math.floor(firstUnansweredIdx / perPage));
+    }
+  };
+
+  return (
+    <div className="exam-protected relative min-h-[100svh] bg-white text-[#1a1917]">
+      <div className="visually-hidden" aria-live={isCritical ? 'assertive' : 'polite'}>
+        {liveAnnouncement}
+      </div>
+
+      {isShielded && (
+        <div
+          onClick={dismissShield}
+          className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-white px-6 text-center"
+        >
+          <p className="text-lg font-black text-[#1a1917]">Exam view paused</p>
+          <p className="mt-1.5 text-sm font-semibold text-[#6e6c64]">
+            Copying and screenshots are disabled. Click anywhere to return to your quiz.
+          </p>
+          <button
+            type="button"
+            onClick={dismissShield}
+            className="btn-press mt-6 h-11 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88]"
+          >
+            Resume Quiz
+          </button>
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 border-b border-black/[0.08] bg-white pt-[env(safe-area-inset-top,0px)]">
+        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-3 px-4 sm:h-16 sm:gap-6 sm:px-6 lg:px-10">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <img
+              src="/images/ksb-logo-emblem.png"
+              alt="KNUST School of Business"
+              className="h-8 w-auto shrink-0 object-contain sm:h-9"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-extrabold uppercase tracking-[0.02em] text-[#1a1917] sm:text-sm">
+                {course.title}
+              </p>
+              <p className="truncate text-[11px] font-semibold text-[#6e6c64] tabular-nums sm:text-xs">
+                {session.student.fullName} · {session.student.indexNumber} · Attempt{' '}
+                {session.attemptNumber ?? 1}/{courseConfig.maxAttempts}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-5">
+            <span className="hidden text-sm font-bold text-[#6e6c64] tabular-nums sm:inline">
+              {answeredCount} / {totalQuestions}
+            </span>
+
+            <div
+              role="timer"
+              aria-label={`Time remaining ${formatCountdown(remainingMs)}`}
+              className={`inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-sm font-black tabular-nums sm:px-3 sm:text-base ${
+                isCritical
+                  ? 'timer-critical-blink'
+                  : isWarning
+                    ? 'bg-[#fef6e7] text-[#9a5f10]'
+                    : 'text-[#1a1917]'
+              }`}
+            >
+              <Clock className="h-4 w-4" strokeWidth={2.25} />
+              <span>{formatCountdown(remainingMs)}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSubmitModalOpen(true)}
+              className="btn-press h-9 rounded-[10px] bg-[#004aad] px-3.5 text-xs font-bold text-white hover:bg-[#003a88] sm:h-10 sm:px-5 sm:text-sm"
+            >
+              Submit
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {(isWarning || isCritical) && (
+        <div
+          className={`border-b px-4 py-2 text-center text-xs font-bold sm:px-6 sm:py-2.5 sm:text-sm ${
+            isCritical
+              ? 'border-[#ba342a] bg-[#ba342a] text-white'
+              : 'border-[#e9d8b4] bg-[#fef6e7] text-[#7c4b0b]'
+          }`}
+        >
+          {isCritical
+            ? 'Less than 1 minute remaining. Submit before 00:00.'
+            : '5 minutes remaining.'}
+        </div>
+      )}
+
+      <main className="mx-auto max-w-[700px] px-4 py-6 pb-36 sm:px-6 sm:py-10 sm:pb-20">
+        <div className="flex items-baseline justify-between border-b border-black/[0.08] pb-3.5 sm:pb-4">
+          <h1 className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#6e6c64] tabular-nums sm:text-sm">
+            Page {currentPage + 1} of {totalPages}
+          </h1>
+          <span className="text-xs font-bold text-[#6e6c64] tabular-nums sm:text-sm">
+            <span className="sm:hidden">{answeredCount}/{totalQuestions} answered · </span>
+            Q{startIndex + 1}–{Math.min(startIndex + perPage, totalQuestions)}
+          </span>
+        </div>
+
+        <ol className="divide-y divide-black/[0.08]">
+          {pageQuestions.map((question, idxOnPage) => {
+            const displayNumber = startIndex + idxOnPage + 1;
+            const selectedOriginalKey = session.answers[question.id];
+            const optOrder = session.optionOrders?.[question.id];
+            const orderedOptions =
+              optOrder && optOrder.length === question.options.length
+                ? optOrder
+                    .map((k) => question.options.find((o) => o.key === k))
+                    .filter((o): o is NonNullable<typeof o> => Boolean(o))
+                : question.options;
+
+            return (
+              <li key={question.id} className="py-6 sm:py-8">
+                <p className="text-base font-bold leading-relaxed text-[#1a1917] sm:text-[17px]">
+                  <span className="mr-2 font-black text-[#004aad] tabular-nums sm:mr-2.5">
+                    {displayNumber}.
+                  </span>
+                  {question.prompt}
+                </p>
+
+                <fieldset className="mt-3.5 space-y-1.5 border-0 p-0 sm:mt-4 sm:space-y-1">
+                  <legend className="visually-hidden">
+                    Options for Question {displayNumber}
+                  </legend>
+
+                  {orderedOptions.map((opt, optIdx) => {
+                    const displayLetter = DISPLAY_LETTERS[optIdx] ?? opt.key;
+                    const isSelected = selectedOriginalKey === opt.key;
+                    const inputId = `q-${question.id}-opt-${opt.key}`;
+
+                    return (
+                      <label
+                        key={opt.key}
+                        htmlFor={inputId}
+                        className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[10px] px-3 py-3 transition-colors active:bg-[#eef5ff]/70 sm:min-h-0 sm:py-2.5 ${
+                          isSelected
+                            ? 'bg-[#eef5ff] text-[#1a1917]'
+                            : 'bg-transparent text-[#4e4c47] hover:bg-[#f6f6f4]'
+                        }`}
+                      >
+                        <input
+                          id={inputId}
+                          type="radio"
+                          name={`question-${question.id}`}
+                          value={opt.key}
+                          checked={isSelected}
+                          onChange={() => handleSelectOption(question.id, opt.key)}
+                          className="ksb-radio mt-1 h-4 w-4 shrink-0"
+                        />
+                        <span
+                          className={`w-5 shrink-0 text-[15px] font-extrabold ${
+                            isSelected ? 'text-[#004aad]' : 'text-[#6e6c64]'
+                          }`}
+                        >
+                          {displayLetter}.
+                        </span>
+                        <span
+                          className={`text-[15px] leading-relaxed ${
+                            isSelected ? 'font-bold text-[#1a1917]' : 'font-semibold text-[#1a1917]'
+                          }`}
+                        >
+                          {opt.text}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Mobile scrollable page strip (peeks horizontally when many pages exist) */}
+        {totalPages > 1 && (
+          <div className="scrollbar-none mt-2 flex items-center gap-1 overflow-x-auto border-t border-black/[0.08] py-4 sm:hidden">
+            {Array.from({ length: totalPages }, (_, pageIdx) => {
+              const slice = orderedQuestions.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+              const allAnswered = slice.every((q) => Boolean(session.answers[q.id]));
+              const isCurrent = pageIdx === currentPage;
+
+              return (
+                <button
+                  key={pageIdx}
+                  type="button"
+                  onClick={() => handleGoToPage(pageIdx)}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`relative h-10 w-10 shrink-0 cursor-pointer rounded-[10px] text-sm font-bold tabular-nums transition-colors ${
+                    isCurrent
+                      ? 'bg-[#eef5ff] font-black text-[#004aad]'
+                      : allAnswered
+                        ? 'text-[#1a1917]'
+                        : 'text-[#6e6c64]'
+                  }`}
+                >
+                  {pageIdx + 1}
+                  {allAnswered && !isCurrent && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#004aad]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Pagination: Fixed bottom thumb-zone bar on phones, unboxed footer row on desktop */}
+        <nav
+          aria-label="Quiz pages"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.08] bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:static sm:mt-2 sm:border-t sm:px-0 sm:pt-8 sm:pb-0"
+        >
+          <div className="mx-auto flex max-w-[700px] items-center justify-between gap-3 sm:gap-4">
+            <button
+              type="button"
+              disabled={currentPage === 0}
+              onClick={() => handleGoToPage(currentPage - 1)}
+              className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4] disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-0 sm:px-5"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+              Previous
+            </button>
+
+            <span className="text-xs font-extrabold text-[#6e6c64] tabular-nums sm:hidden">
+              {currentPage + 1} / {totalPages}
+            </span>
+
+            <div className="hidden flex-wrap items-center justify-center gap-1 sm:flex">
+              {Array.from({ length: totalPages }, (_, pageIdx) => {
+                const slice = orderedQuestions.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+                const allAnswered = slice.every((q) => Boolean(session.answers[q.id]));
+                const isCurrent = pageIdx === currentPage;
+
+                return (
+                  <button
+                    key={pageIdx}
+                    type="button"
+                    onClick={() => handleGoToPage(pageIdx)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`relative h-9 w-9 cursor-pointer rounded-[10px] text-sm font-bold tabular-nums transition-colors ${
+                      isCurrent
+                        ? 'font-black text-[#004aad] underline decoration-2 underline-offset-4'
+                        : allAnswered
+                          ? 'text-[#1a1917] hover:bg-[#f6f6f4]'
+                          : 'text-[#6e6c64] hover:bg-[#f6f6f4]'
+                    }`}
+                  >
+                    {pageIdx + 1}
+                    {allAnswered && !isCurrent && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#004aad]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {isLastPage ? (
+              <button
+                type="button"
+                onClick={() => setSubmitModalOpen(true)}
+                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-6"
+              >
+                Submit
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleGoToPage(currentPage + 1)}
+                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] bg-[#004aad] px-4 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-5"
+              >
+                Next
+                <ArrowRight className="h-4 w-4" strokeWidth={2} />
+              </button>
+            )}
+          </div>
+        </nav>
+      </main>
+
+      <SubmitQuizDialog
+        open={submitModalOpen}
+        courseTitle={course.title}
+        answeredCount={answeredCount}
+        totalQuestions={totalQuestions}
+        remainingMs={remainingMs}
+        firstUnansweredNumber={firstUnansweredNumber}
+        onJumpToUnanswered={handleJumpToUnanswered}
+        onCancel={() => setSubmitModalOpen(false)}
+        onConfirm={handleConfirmSubmit}
+      />
+    </div>
+  );
+}

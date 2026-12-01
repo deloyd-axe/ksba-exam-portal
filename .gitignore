@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Local dev submissions & config files
+data/
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+
+# Original desktop reference mockups & raw files (production assets live in public/images/)
+1.png
+2.png
+3.png
+4.png
+6TH KSBA VICE PRESIDENT.png
+IMG-*.jpg
+Intro HRM lesson 1.pdf
+KSB Logo.png
+ksb_logo1.png
