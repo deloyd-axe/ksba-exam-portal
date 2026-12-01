@@ -1,14 +1,15 @@
 # Dependencies & build output
 node_modules/
 dist/
+*.tsbuildinfo
 
 # Environment & local secrets
 .env
 .env.local
 .env.*.local
 
-# Local dev submissions & config files
-data/
+# Local dev submissions & config files (root only — do not ignore src/data/)
+/data/
 
 # Editor & OS files
 .DS_Store
