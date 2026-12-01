@@ -45,12 +45,15 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
         aria-label="Closing and contact"
         className="closing-stage-vars relative flex flex-col overflow-hidden bg-[#004aad] sm:min-h-[100svh] sm:scroll-mt-16"
       >
+        {/* Desktop (>= sm): Pure white top spacer so portrait sits tightly above the divider while preserving the exact 50/50 split */}
+        <div aria-hidden="true" className="hidden bg-white sm:block sm:flex-1" />
+
         {/* Portrait Stage: Mobile stacks crisp 2-line name in white upper half above portrait; Desktop keeps exact 50/50 inverted split */}
-        <div className="relative flex flex-1 flex-col items-center justify-end overflow-hidden bg-[#004aad] px-4 pt-16 pb-4 sm:justify-center sm:px-8 sm:py-6 lg:px-14">
-          {/* Mobile (< sm): Clean white top 58% behind stacked blue name & upper portrait */}
+        <div className="relative flex flex-col items-center justify-end overflow-hidden bg-[#004aad] px-4 pt-16 pb-1.5 sm:justify-center sm:px-8 sm:pt-4 sm:pb-4 lg:px-14">
+          {/* Mobile (< sm): Clean white top 59% behind stacked blue name & upper portrait */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[58%] bg-white sm:hidden"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[59%] bg-white sm:hidden"
           />
 
           {/* Mobile (< sm): Crisp 2-line MR. COLLINS / AMOAH cleanly readable above portrait */}
@@ -137,7 +140,7 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
           </div>
         </div>
 
-        <div className="relative z-20 bg-[#004aad] px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-8 lg:px-14">
+        <div className="relative z-20 bg-[#004aad] px-4 pt-0 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-8 lg:px-14">
           <div className="flex flex-col items-start justify-between gap-3.5 border-t border-white/15 pt-4 text-white sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 sm:pt-5">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <img
