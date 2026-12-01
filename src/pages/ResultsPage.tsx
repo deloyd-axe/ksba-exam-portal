@@ -196,11 +196,11 @@ export function ResultsPage() {
                             <button
                               type="button"
                               onClick={() => void handleDownload(record, scoreVisible)}
-                              aria-label={`Download PDF receipt ${record.submissionRef}`}
+                              aria-label={`Download results ${record.submissionRef}`}
                               className="btn-press inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-xs font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
                             >
                               <Download className="h-3.5 w-3.5" strokeWidth={2} />
-                              PDF
+                              Download Results
                             </button>
                           </div>
                         </div>

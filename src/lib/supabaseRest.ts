@@ -10,12 +10,15 @@ export function isSupabaseConfigured(): boolean {
 }
 
 function headers(extra?: Record<string, string>): HeadersInit {
-  return {
-    apikey: SUPABASE_KEY ?? '',
-    Authorization: `Bearer ${SUPABASE_KEY ?? ''}`,
+  const key = SUPABASE_KEY ?? '';
+  const base: Record<string, string> = {
+    apikey: key,
     'Content-Type': 'application/json',
-    ...extra,
   };
+  if (key && !key.startsWith('sb_publishable_')) {
+    base.Authorization = `Bearer ${key}`;
+  }
+  return { ...base, ...extra };
 }
 
 interface SupabaseSubmissionRow {
@@ -86,11 +89,14 @@ export async function supabaseInsertSubmission(record: SubmissionRecord): Promis
     answers: record.answers,
   };
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/exam_submissions`, {
-    method: 'POST',
-    headers: headers({ Prefer: 'resolution=ignore-duplicates,return=minimal' }),
-    body: JSON.stringify(payload),
-  });
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/exam_submissions?on_conflict=course_slug,index_number,attempt_number`,
+    {
+      method: 'POST',
+      headers: headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(payload),
+    },
+  );
   return res.ok;
 }
 

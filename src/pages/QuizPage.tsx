@@ -42,7 +42,9 @@ export function QuizPage() {
   );
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [syncingSubmission, setSyncingSubmission] = useState(false);
   const [retryingSync, setRetryingSync] = useState(false);
+  const autoSyncedRef = useRef<string | null>(null);
 
   // Direct-URL check-in state
   const [fullName, setFullName] = useState('');
@@ -175,61 +177,57 @@ export function QuizPage() {
   );
 
   const handleConfirmSubmit = useCallback(() => {
-    if (!course || !courseConfig) return;
+    if (!course || !courseConfig || !session || session.status !== 'active') return;
     setSubmitModalOpen(false);
 
-    let pendingRecord: SubmissionRecord | null = null;
+    const now = Date.now();
+    if (now >= session.deadlineAt) {
+      const expired: ExamSession = { ...session, status: 'expired' };
+      saveExamSession(expired);
+      setSession(expired);
+      return;
+    }
 
-    setSession((prev) => {
-      if (!prev || prev.status !== 'active') return prev;
+    const submissionRef = generateSubmissionRef(course.slug);
+    const { score, totalQuestions, percentage } = gradeAnswers(course.questions, session.answers);
 
-      const now = Date.now();
-      if (now >= prev.deadlineAt) {
-        const expired: ExamSession = { ...prev, status: 'expired' };
-        saveExamSession(expired);
-        return expired;
-      }
+    const submitted: ExamSession = {
+      ...session,
+      status: 'submitted',
+      submittedAt: now,
+      submissionRef,
+      score,
+      totalQuestions,
+      percentage,
+      scoreReleaseAtSubmit: courseConfig.scoreRelease,
+      syncStatus: 'pending',
+    };
+    saveExamSession(submitted);
+    setSession(submitted);
 
-      const submissionRef = generateSubmissionRef(course.slug);
-      const { score, totalQuestions, percentage } = gradeAnswers(course.questions, prev.answers);
+    const recordToSend: SubmissionRecord = {
+      submissionRef,
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      student: session.student,
+      attemptNumber: session.attemptNumber ?? 1,
+      startedAt: session.startedAt,
+      submittedAt: now,
+      durationUsedSeconds: Math.max(1, Math.round((now - session.startedAt) / 1000)),
+      answeredCount: countAnswered(session.answers),
+      score,
+      totalQuestions,
+      percentage,
+      shieldCount: session.shieldCount ?? 0,
+      answers: session.answers,
+    };
 
-      const submitted: ExamSession = {
-        ...prev,
-        status: 'submitted',
-        submittedAt: now,
-        submissionRef,
-        score,
-        totalQuestions,
-        percentage,
-        scoreReleaseAtSubmit: courseConfig.scoreRelease,
-        syncStatus: 'pending',
-      };
-      saveExamSession(submitted);
-
-      pendingRecord = {
-        submissionRef,
-        courseSlug: course.slug,
-        courseTitle: course.title,
-        student: prev.student,
-        attemptNumber: prev.attemptNumber ?? 1,
-        startedAt: prev.startedAt,
-        submittedAt: now,
-        durationUsedSeconds: Math.max(1, Math.round((now - prev.startedAt) / 1000)),
-        answeredCount: countAnswered(prev.answers),
-        score,
-        totalQuestions,
-        percentage,
-        shieldCount: prev.shieldCount ?? 0,
-        answers: prev.answers,
-      };
-      return submitted;
-    });
-
-    if (pendingRecord) {
-      const recordToSend: SubmissionRecord = pendingRecord;
-      void recordSubmission(recordToSend).then((ok) => {
+    autoSyncedRef.current = submissionRef;
+    setSyncingSubmission(true);
+    void recordSubmission(recordToSend)
+      .then((ok) => {
         setSession((current) => {
-          if (!current || current.submissionRef !== recordToSend.submissionRef) return current;
+          if (!current || current.submissionRef !== submissionRef) return current;
           const updated: ExamSession = {
             ...current,
             syncStatus: ok ? 'synced' : 'pending',
@@ -237,9 +235,69 @@ export function QuizPage() {
           saveExamSession(updated);
           return updated;
         });
+      })
+      .finally(() => {
+        setSyncingSubmission(false);
       });
+  }, [course, courseConfig, session]);
+
+  useEffect(() => {
+    if (
+      !course ||
+      !session ||
+      session.status !== 'submitted' ||
+      session.syncStatus !== 'pending' ||
+      !session.submittedAt ||
+      !session.submissionRef ||
+      autoSyncedRef.current === session.submissionRef
+    ) {
+      return;
     }
-  }, [course, courseConfig]);
+
+    const refToSync = session.submissionRef;
+    autoSyncedRef.current = refToSync;
+    const grade =
+      typeof session.score === 'number'
+        ? {
+            score: session.score,
+            totalQuestions: session.totalQuestions ?? course.questions.length,
+            percentage: session.percentage ?? 0,
+          }
+        : gradeAnswers(course.questions, session.answers);
+
+    setSyncingSubmission(true);
+    void postSubmissionToServer({
+      submissionRef: refToSync,
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      student: session.student,
+      attemptNumber: session.attemptNumber ?? 1,
+      startedAt: session.startedAt,
+      submittedAt: session.submittedAt,
+      durationUsedSeconds: Math.max(
+        1,
+        Math.round((session.submittedAt - session.startedAt) / 1000),
+      ),
+      answeredCount: countAnswered(session.answers),
+      score: grade.score,
+      totalQuestions: grade.totalQuestions,
+      percentage: grade.percentage,
+      shieldCount: session.shieldCount ?? 0,
+      answers: session.answers,
+    })
+      .then((ok) => {
+        if (!ok) return;
+        setSession((current) => {
+          if (!current || current.submissionRef !== refToSync) return current;
+          const updated: ExamSession = { ...current, syncStatus: 'synced' };
+          saveExamSession(updated);
+          return updated;
+        });
+      })
+      .finally(() => {
+        setSyncingSubmission(false);
+      });
+  }, [course, session]);
 
   const handleRetrySync = async () => {
     if (!course || !session || session.status !== 'submitted' || !session.submittedAt || !session.submissionRef) {
@@ -588,13 +646,10 @@ export function QuizPage() {
           </header>
 
           <main className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-14">
-            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#004aad] tabular-nums">
-              Attempt {attemptNumber} of {courseConfig.maxAttempts}
-            </p>
-            <h1 className="mt-2 text-2xl font-black leading-snug">{course.title}</h1>
+            <h1 className="text-2xl font-black leading-snug">{course.title}</h1>
 
             {scoreVisible ? (
-              <div className="mt-7 flex items-baseline gap-4">
+              <div className="mt-7 flex items-baseline justify-between gap-4">
                 <span className="text-5xl font-black tracking-tight text-[#1a1917] tabular-nums">
                   {grade.score}
                   <span className="text-2xl font-extrabold text-[#6e6c64]">
@@ -602,7 +657,7 @@ export function QuizPage() {
                     / {grade.totalQuestions}
                   </span>
                 </span>
-                <span className="text-xl font-extrabold text-[#004aad] tabular-nums">
+                <span className="text-2xl font-black text-[#004aad] tabular-nums">
                   {grade.percentage}%
                 </span>
               </div>
@@ -612,7 +667,7 @@ export function QuizPage() {
               </p>
             )}
 
-            {session.syncStatus === 'pending' && (
+            {session.syncStatus === 'pending' && !syncingSubmission && (
               <div className="mt-4 flex items-center justify-between gap-3 border-y border-[#e9d8b4] py-2.5 text-xs font-bold text-[#7c4b0b]">
                 <span>Saved locally — waiting to sync with server.</span>
                 <button
@@ -634,6 +689,12 @@ export function QuizPage() {
               <div className="flex items-center justify-between py-3.5">
                 <dt className="font-semibold text-[#6e6c64]">Index Number</dt>
                 <dd className="font-extrabold tabular-nums">{session.student.indexNumber}</dd>
+              </div>
+              <div className="flex items-center justify-between py-3.5">
+                <dt className="font-semibold text-[#6e6c64]">Attempts</dt>
+                <dd className="font-extrabold tabular-nums">
+                  {attemptNumber} / {courseConfig.maxAttempts}
+                </dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
                 <dt className="font-semibold text-[#6e6c64]">Reference</dt>
@@ -683,7 +744,7 @@ export function QuizPage() {
                 className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
               >
                 <Download className="h-4 w-4" strokeWidth={2} />
-                Download PDF
+                Download Results
               </button>
             </div>
           </main>

@@ -1,5 +1,4 @@
 import { forwardRef } from 'react';
-import { Link } from 'react-router-dom';
 import { CONTACT_INFO } from '../data/courses';
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -173,17 +172,10 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
                 <span>{CONTACT_INFO.email}</span>
               </a>
 
-              <Link
-                to="/admin"
-                className="inline-flex min-h-[38px] items-center text-xs font-bold text-white/75 transition-colors hover:text-white sm:min-h-[40px] sm:text-sm"
-              >
-                Admin
-              </Link>
-
               <button
                 type="button"
                 onClick={handleScrollTop}
-                className="inline-flex min-h-[38px] cursor-pointer items-center text-xs font-bold text-white/75 transition-colors hover:text-white sm:min-h-[40px] sm:text-sm"
+                className="hidden min-h-[40px] cursor-pointer items-center text-sm font-bold text-white/75 transition-colors hover:text-white sm:inline-flex"
               >
                 Top
               </button>
