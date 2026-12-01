@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
-import { countStudentAttempts } from '../lib/examSession';
+import { countStudentAttempts, formatDurationMinutes } from '../lib/examSession';
 import type { CourseConfig, CourseQuiz, StudentInfo } from '../types/exam';
 
 interface StartQuizDialogProps {
@@ -136,8 +136,8 @@ export function StartQuizDialog({
                 {course.title}
               </h1>
               <p className="mt-1 text-sm font-semibold text-[#6e6c64] tabular-nums">
-                {durationMinutes} minutes · {course.questions.length} questions · {maxAttempts}{' '}
-                attempts max
+                {formatDurationMinutes(durationMinutes)} · {course.questions.length} questions ·{' '}
+                {maxAttempts} attempts max
               </p>
             </div>
             <button
@@ -218,7 +218,7 @@ export function StartQuizDialog({
                 onChange={(e) => setAcceptedTimer(e.target.checked)}
                 className="ksb-check h-5 w-5 shrink-0 sm:h-4 sm:w-4"
               />
-              <span>Start the {durationMinutes}-minute timer now.</span>
+              <span>Start the {formatDurationMinutes(durationMinutes)} timer now.</span>
             </label>
             {submitAttempted && !acceptedTimer && (
               <p className="text-xs font-semibold text-[#ba342a]">

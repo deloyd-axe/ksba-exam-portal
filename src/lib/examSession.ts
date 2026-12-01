@@ -412,9 +412,21 @@ export function getRemainingMs(deadlineAt: number, now = Date.now()): number {
 
 export function formatCountdown(remainingMs: number): string {
   const totalSeconds = Math.ceil(remainingMs / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+export function formatDurationMinutes(minutes: number): string {
+  if (minutes >= 60 && minutes % 60 === 0) {
+    const hrs = minutes / 60;
+    return hrs === 1 ? '1 hr' : `${hrs} hrs`;
+  }
+  return `${minutes} min`;
 }
 
 export function formatDurationSeconds(totalSeconds: number): string {

@@ -6,6 +6,7 @@ import {
   createExamSession,
   fetchCourseConfigs,
   formatCountdown,
+  formatDurationMinutes,
   getRemainingMs,
   loadExamSession,
   resolveCourseConfig,
@@ -399,7 +400,7 @@ export function LandingPage() {
                       <span className="text-[#ba342a]">Expired</span>
                     ) : (
                       <span className="text-[#6e6c64]">
-                        {course.questions.length} questions · {cfg.durationMinutes} min
+                        {course.questions.length} questions · {formatDurationMinutes(cfg.durationMinutes)}
                       </span>
                     )}
                   </span>

@@ -10,6 +10,7 @@ dist/
 
 # Local dev submissions & config files (root only — do not ignore src/data/)
 /data/
+/materials/
 
 # Editor & OS files
 .DS_Store

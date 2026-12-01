@@ -9,6 +9,7 @@ import {
   createExamSession,
   fetchCourseConfigs,
   formatCountdown,
+  formatDurationMinutes,
   formatDurationUsed,
   generateSubmissionRef,
   getOrderedQuestions,
@@ -512,8 +513,8 @@ export function QuizPage() {
         <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-12">
           <h1 className="text-2xl font-black leading-snug">{course.title}</h1>
           <p className="mt-1.5 text-sm font-semibold text-[#6e6c64] tabular-nums">
-            {courseConfig.durationMinutes} minutes · {course.questions.length} questions ·{' '}
-            {courseConfig.maxAttempts} attempts max
+            {formatDurationMinutes(courseConfig.durationMinutes)} · {course.questions.length}{' '}
+            questions · {courseConfig.maxAttempts} attempts max
           </p>
 
           <form onSubmit={handleDirectStart} noValidate className="mt-8 space-y-4">
@@ -576,7 +577,7 @@ export function QuizPage() {
                 onChange={(e) => setAcceptedTimer(e.target.checked)}
                 className="ksb-check h-4 w-4 shrink-0"
               />
-              <span>Start the {courseConfig.durationMinutes}-minute timer now.</span>
+              <span>Start the {formatDurationMinutes(courseConfig.durationMinutes)} timer now.</span>
             </label>
             {checkInAttempted && !acceptedTimer && (
               <p className="text-xs font-semibold text-[#ba342a]">Confirm the timer to continue.</p>
@@ -780,8 +781,8 @@ export function QuizPage() {
           </p>
           <h1 className="mt-2 text-2xl font-black">Submission not accepted</h1>
           <p className="mt-2 text-sm font-semibold text-[#4e4c47]">
-            The {courseConfig.durationMinutes}-minute limit for {course.title} ended before
-            submission.
+            The {formatDurationMinutes(courseConfig.durationMinutes)} limit for {course.title} ended
+            before submission.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
