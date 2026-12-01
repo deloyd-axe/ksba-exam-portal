@@ -72,7 +72,7 @@ export function ResultsPage() {
 
   return (
     <div className="bg-white text-[#1a1917]">
-      <div className="flex min-h-[100svh] flex-col">
+      <div className="flex flex-col sm:min-h-[100svh]">
         <header className="border-b border-black/[0.08] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
           <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
             <Link to="/">

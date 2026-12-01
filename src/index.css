@@ -71,12 +71,12 @@ summary,
 
 /* Responsive hero scale: portrait phones vs desktop/laptop viewports */
 .hero-stage-vars {
-  --hero-h: clamp(290px, min(56svh, 112vw), 440px);
+  --hero-h: clamp(310px, min(52svh, 118vw), 440px);
   --hero-wordmark-size: min(calc(var(--hero-h) * 0.255), 14.2vw);
 }
 
 .closing-stage-vars {
-  --hero-h: clamp(280px, min(54svh, 108vw), 430px);
+  --hero-h: clamp(275px, min(46svh, 104vw), 400px);
   --hero-wordmark-size: min(calc(var(--hero-h) * 0.255), 14.2vw);
 }
 

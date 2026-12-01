@@ -1,6 +1,6 @@
 # KNUST School of Business — Timed Quiz Portal
 
-Desktop-first web application for real-time timed multiple-choice exams initiated by the Office of the 6th KSBA Vice President.
+Desktop-first web application for real-time timed multiple-choice exams initiated by the Office of the 6th KSBSA Vice President.
 
 ## Running Locally
 

@@ -188,7 +188,7 @@ export function LandingPage() {
         </div>
       </div>
 
-      {/* SECTION 1 — Hero Portrait (Responsive phone + locked laptop ratio) */}
+      {/* SECTION 1 — Hero Portrait (Mobile: stacked readable name + bottom-anchored portrait; Desktop: locked horizontal backdrop) */}
       <section
         ref={heroRef}
         id="hero"
@@ -224,13 +224,28 @@ export function LandingPage() {
           </nav>
         </header>
 
-        <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-center py-2">
+        {/* Mobile (< sm): anchors portrait & subtitle toward bottom of viewport with crisp stacked name above; Desktop (>= sm): unchanged centered composition */}
+        <div className="relative mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-end pb-1 pt-6 sm:justify-center sm:py-2">
+          {/* Mobile-only crisp 2-line display name so nothing is swallowed behind shoulders */}
+          <p
+            aria-hidden="true"
+            className="mb-3 text-center font-extrabold uppercase leading-[0.88] tracking-[-0.015em] text-[#1a1917] sm:hidden"
+            style={{
+              fontFamily: 'var(--font-condensed)',
+              fontSize: 'clamp(2.9rem, 15.5vw, 4.25rem)',
+            }}
+          >
+            MR. COLLINS
+            <br />
+            AMOAH
+          </p>
+
           <div
             className="relative flex w-full items-end justify-center"
             style={{ height: 'var(--hero-h)' }}
           >
             <h1
-              className="pointer-events-none absolute top-[47%] left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-center font-extrabold uppercase leading-[0.88] tracking-[-0.015em] text-[#1a1917]"
+              className="sr-only sm:not-sr-only sm:pointer-events-none sm:absolute sm:top-[47%] sm:left-1/2 sm:z-0 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:select-none sm:whitespace-nowrap sm:text-center sm:font-extrabold sm:uppercase sm:leading-[0.88] sm:tracking-[-0.015em] sm:text-[#1a1917]"
               style={{
                 fontFamily: 'var(--font-condensed)',
                 fontSize: 'var(--hero-wordmark-size)',
@@ -241,50 +256,51 @@ export function LandingPage() {
 
             <img
               src="/images/vp-portrait.png"
-              alt="Mr. Collins Amoah, 6th KSBA Vice President"
+              alt="Mr. Collins Amoah, 6th KSBSA Vice President"
               className="relative z-10 h-full w-auto max-w-none object-contain object-bottom"
               fetchPriority="high"
             />
           </div>
 
+          {/* Tight gap (mt-1 = 4px) flush to suit bottom hem */}
           <div
-            className="relative z-20 mt-2.5"
+            className="relative z-20 mt-1"
             style={{ width: 'calc(var(--hero-h) * 369 / 538)' }}
           >
             <p
-              aria-label="6th KSBA Vice President"
-              className="flex w-full items-baseline justify-between font-extrabold uppercase leading-none tracking-[0.05em] text-[#1a1917] sm:tracking-[0.06em]"
+              aria-label="6th KSBSA Vice President"
+              className="flex w-full items-baseline justify-between font-extrabold uppercase leading-none tracking-[0.04em] text-[#1a1917] sm:tracking-[0.045em]"
               style={{
                 paddingLeft: '12.47%',
                 paddingRight: '10.03%',
-                fontSize: 'max(11px, calc(var(--hero-h) * 0.0315))',
+                fontSize: 'max(10.5px, calc(var(--hero-h) * 0.0295))',
               }}
             >
               <span>6TH</span>
-              <span>KSBA</span>
+              <span>KSBSA</span>
               <span>VICE</span>
               <span>PRESIDENT</span>
             </p>
           </div>
         </div>
 
-        <div className="relative z-30 flex items-center justify-center pt-1">
+        <div className="relative z-30 flex items-center justify-center pt-2 sm:pt-1">
           <a
             href="#quizzes"
-            className="btn-press inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e9e7e2] bg-white px-6 py-2 text-sm font-bold text-[#1a1917] hover:border-[#004aad] hover:text-[#004aad]"
+            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#e9e7e2] bg-white px-5 py-1.5 text-xs font-bold text-[#1a1917] hover:border-[#004aad] hover:text-[#004aad] sm:min-h-[44px] sm:px-6 sm:py-2 sm:text-sm"
           >
             <span>Quizzes</span>
-            <ArrowDown className="h-4 w-4" strokeWidth={2} />
+            <ArrowDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2} />
           </a>
         </div>
       </section>
 
-      {/* SECTION 2 — Quizzes Directory (Watermark Background, No Repeated Corner Logo) */}
+      {/* SECTION 2 — Quizzes Directory */}
       <section
         ref={quizzesRef}
         id="quizzes"
         aria-labelledby="quizzes-heading"
-        className="relative flex min-h-[100svh] scroll-mt-14 flex-col justify-center overflow-hidden border-t border-black/[0.06] bg-white px-4 py-14 sm:scroll-mt-16 sm:px-8 sm:py-20 lg:px-16"
+        className="relative flex scroll-mt-14 flex-col justify-center overflow-hidden border-t border-black/[0.06] bg-white px-4 py-14 sm:min-h-[100svh] sm:scroll-mt-16 sm:px-8 sm:py-20 lg:px-16"
       >
         <img
           src="/images/ksb-logo-emblem.png"
@@ -399,7 +415,7 @@ export function LandingPage() {
         ref={rulesRef}
         id="rules-faqs"
         aria-labelledby="rules-heading"
-        className="relative flex min-h-[100svh] scroll-mt-14 flex-col justify-center overflow-hidden border-t border-black/[0.06] bg-white px-4 py-14 sm:scroll-mt-16 sm:px-8 sm:py-20 lg:px-16"
+        className="relative flex scroll-mt-14 flex-col justify-center overflow-hidden border-t border-black/[0.06] bg-white px-4 py-14 sm:min-h-[100svh] sm:scroll-mt-16 sm:px-8 sm:py-20 lg:px-16"
       >
         <img
           src="/images/ksb-logo-emblem.png"

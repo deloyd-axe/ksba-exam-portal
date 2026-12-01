@@ -217,7 +217,7 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
     doc.line(marginX, y, pageW - marginX, y);
   }
 
-  // Footer band with KSB emblem & Office of the 6th KSBA Vice President
+  // Footer band with KSB emblem & Office of the 6th KSBSA Vice President
   const footerY = pageH - 28;
   doc.setDrawColor(230, 232, 236);
   doc.setLineWidth(0.3);
@@ -234,12 +234,12 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(26, 25, 23);
-  doc.text('KNUST School of Business Association (KSBA)', textOffsetX, footerY + 9.5);
+  doc.text("KNUST School of Business Students' Association (KSBSA)", textOffsetX, footerY + 9.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.2);
   doc.setTextColor(110, 108, 100);
-  doc.text('Office of the 6th KSBA Vice President · Mr. Collins Amoah', textOffsetX, footerY + 14.5);
+  doc.text('Office of the 6th KSBSA Vice President · Mr. Collins Amoah', textOffsetX, footerY + 14.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.2);
@@ -252,5 +252,5 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
   doc.rect(0, pageH - 3, pageW, 3, 'F');
 
   const safeRef = input.submissionRef.replace(/[^A-Za-z0-9-_]/g, '');
-  doc.save(`${safeRef || 'ksba-result'}-receipt.pdf`);
+  doc.save(`${safeRef || 'ksbsa-result'}-receipt.pdf`);
 }

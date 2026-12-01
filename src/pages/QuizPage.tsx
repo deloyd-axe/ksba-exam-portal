@@ -356,13 +356,13 @@ export function QuizPage() {
   if (!session && !courseConfig.isOpen) {
     return (
       <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
-        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
+        <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
           <div className="mx-auto flex max-w-[1120px] items-center justify-between">
             <Link to="/">
               <img
                 src="/images/ksb-logo-horizontal.png"
                 alt="KNUST School of Business"
-                className="h-9 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-9"
               />
             </Link>
           </div>
@@ -432,18 +432,18 @@ export function QuizPage() {
 
     return (
       <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
-        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
-          <div className="mx-auto flex max-w-[1120px] items-center justify-between">
+        <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
+          <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
             <Link to="/">
               <img
                 src="/images/ksb-logo-horizontal.png"
                 alt="KNUST School of Business"
-                className="h-9 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-9"
               />
             </Link>
             <Link
               to="/#quizzes"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4e4c47] hover:text-[#004aad]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-[#4e4c47] hover:text-[#004aad]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Quizzes
@@ -451,7 +451,7 @@ export function QuizPage() {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-6 py-12">
+        <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-12">
           <h1 className="text-2xl font-black leading-snug">{course.title}</h1>
           <p className="mt-1.5 text-sm font-semibold text-[#6e6c64] tabular-nums">
             {courseConfig.durationMinutes} minutes · {course.questions.length} questions ·{' '}
@@ -474,7 +474,7 @@ export function QuizPage() {
                 onBlur={() => setNameTouched(true)}
                 aria-invalid={showNameError ? 'true' : 'false'}
                 placeholder="Kwame Mensah"
-                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-sm font-semibold outline-none focus:border-[#004aad]"
+                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
               />
               {showNameError && (
                 <p className="mt-1 text-xs font-semibold text-[#ba342a]">Enter your full name.</p>
@@ -491,6 +491,9 @@ export function QuizPage() {
                 required
                 pattern="[A-Za-z0-9\-]{5,15}"
                 autoComplete="off"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 value={indexNumber}
                 onChange={(e) => {
                   setIndexNumber(e.target.value);
@@ -499,7 +502,7 @@ export function QuizPage() {
                 onBlur={() => setIndexTouched(true)}
                 aria-invalid={showIndexError ? 'true' : 'false'}
                 placeholder="2094812"
-                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-sm font-semibold uppercase outline-none focus:border-[#004aad]"
+                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
               />
               {showIndexError && (
                 <p className="mt-1 text-xs font-semibold text-[#ba342a]">
@@ -568,7 +571,7 @@ export function QuizPage() {
 
     return (
       <div className="bg-white text-[#1a1917]">
-        <div className="flex min-h-[100svh] flex-col">
+        <div className="flex flex-col sm:min-h-[100svh]">
           <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
             <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
               <Link to="/">
@@ -698,13 +701,13 @@ export function QuizPage() {
 
     return (
       <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
-        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
+        <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
           <div className="mx-auto flex max-w-[1120px] items-center justify-between">
             <Link to="/">
               <img
                 src="/images/ksb-logo-horizontal.png"
                 alt="KNUST School of Business"
-                className="h-9 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-9"
               />
             </Link>
           </div>

@@ -268,7 +268,7 @@ export function AdminPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'ksba-exam-results.csv';
+    link.download = 'ksbsa-exam-results.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -339,7 +339,7 @@ export function AdminPage() {
               alt="KNUST School of Business"
               className="h-8 w-auto object-contain sm:h-9"
             />
-            <h1 className="text-base font-black tracking-tight sm:text-lg">KSBA Admin</h1>
+            <h1 className="text-base font-black tracking-tight sm:text-lg">KSBSA Admin</h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">

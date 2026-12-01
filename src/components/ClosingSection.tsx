@@ -44,12 +44,34 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
         ref={ref}
         id={id}
         aria-label="Closing and contact"
-        className="closing-stage-vars relative flex min-h-[100svh] scroll-mt-14 flex-col overflow-hidden bg-[#004aad] sm:scroll-mt-16"
+        className="closing-stage-vars relative flex flex-col overflow-hidden bg-[#004aad] sm:min-h-[100svh] sm:scroll-mt-16"
       >
-        <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#004aad] px-4 py-6 sm:px-8 lg:px-14">
+        {/* Portrait Stage: Mobile stacks crisp 2-line name in white upper half above portrait; Desktop keeps exact 50/50 inverted split */}
+        <div className="relative flex flex-1 flex-col items-center justify-end overflow-hidden bg-[#004aad] px-4 pt-10 pb-5 sm:justify-center sm:px-8 sm:py-6 lg:px-14">
+          {/* Mobile (< sm): Clean white top 52% behind stacked blue name & upper portrait */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 bg-white"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[56%] bg-white sm:hidden"
+          />
+
+          {/* Mobile (< sm): Crisp 2-line MR. COLLINS / AMOAH cleanly readable above portrait */}
+          <p
+            aria-hidden="true"
+            className="relative z-10 mb-3 text-center font-extrabold uppercase leading-[0.9] tracking-[-0.015em] text-[#004aad] sm:hidden"
+            style={{
+              fontFamily: 'var(--font-condensed)',
+              fontSize: 'clamp(2.6rem, 13.5vw, 3.75rem)',
+            }}
+          >
+            MR. COLLINS
+            <br />
+            AMOAH
+          </p>
+
+          {/* Desktop (>= sm): Upper 50% White + KSB Blue upper half of MR. COLLINS AMOAH */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 hidden bg-white sm:block"
             style={{ clipPath: 'inset(0 0 50% 0)' }}
           >
             <p
@@ -63,9 +85,10 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
             </p>
           </div>
 
+          {/* Desktop (>= sm): Lower 50% Blue + White lower half of MR. COLLINS AMOAH */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0"
+            className="pointer-events-none absolute inset-0 z-0 hidden sm:block"
             style={{ clipPath: 'inset(50% 0 0 0)' }}
           >
             <p
@@ -86,27 +109,28 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
             >
               <img
                 src="/images/vp-portrait.png"
-                alt="Mr. Collins Amoah, 6th KSBA Vice President"
+                alt="Mr. Collins Amoah, 6th KSBSA Vice President"
                 className="h-full w-auto max-w-none object-contain object-bottom"
                 loading="lazy"
               />
             </div>
 
+            {/* Tight gap (mt-1 = 4px) flush to exact suit bottom hem */}
             <div
-              className="mt-2.5"
+              className="mt-1"
               style={{ width: 'calc(var(--hero-h) * 369 / 538)' }}
             >
               <p
-                aria-label="6th KSBA Vice President"
-                className="flex w-full items-baseline justify-between font-extrabold uppercase leading-none tracking-[0.05em] text-white sm:tracking-[0.06em]"
+                aria-label="6th KSBSA Vice President"
+                className="flex w-full items-baseline justify-between font-extrabold uppercase leading-none tracking-[0.04em] text-white sm:tracking-[0.045em]"
                 style={{
                   paddingLeft: '12.47%',
                   paddingRight: '10.03%',
-                  fontSize: 'max(11px, calc(var(--hero-h) * 0.0315))',
+                  fontSize: 'max(10.5px, calc(var(--hero-h) * 0.0295))',
                 }}
               >
                 <span>6TH</span>
-                <span>KSBA</span>
+                <span>KSBSA</span>
                 <span>VICE</span>
                 <span>PRESIDENT</span>
               </p>
@@ -114,44 +138,44 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
           </div>
         </div>
 
-        <div className="relative z-20 bg-[#004aad] px-4 pt-2 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-8 lg:px-14">
-          <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-5 text-white sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-            <div className="flex items-center gap-3">
+        <div className="relative z-20 bg-[#004aad] px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-8 lg:px-14">
+          <div className="flex flex-col items-start justify-between gap-3.5 border-t border-white/15 pt-4 text-white sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 sm:pt-5">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <img
                 src="/images/ksb-logo-emblem.png"
                 alt="KNUST School of Business"
-                className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
+                className="h-7 w-auto object-contain brightness-0 invert sm:h-9"
                 loading="lazy"
               />
               <span className="text-xs font-bold text-white/90 sm:text-sm">
-                KNUST School of Business Association (KSBA)
+                KNUST School of Business Students&apos; Association (KSBSA)
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-6">
               <a
                 href={CONTACT_INFO.whatsappHref}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-2 text-sm font-bold text-white transition-opacity hover:opacity-80"
+                className="inline-flex min-h-[38px] items-center gap-2 text-xs font-bold text-white transition-opacity hover:opacity-80 sm:min-h-[40px] sm:text-sm"
               >
-                <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                <WhatsAppIcon className="h-4.5 w-4.5 shrink-0 sm:h-5 sm:w-5" />
                 <span className="tabular-nums">{CONTACT_INFO.whatsappDisplay}</span>
               </a>
 
               <a
                 href={CONTACT_INFO.emailHref}
-                className="inline-flex min-h-[40px] items-center gap-2 text-sm font-bold text-white transition-opacity hover:opacity-80"
+                className="inline-flex min-h-[38px] items-center gap-2 text-xs font-bold text-white transition-opacity hover:opacity-80 sm:min-h-[40px] sm:text-sm"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-white">
-                  <GmailIcon className="h-4 w-4 shrink-0" />
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-white sm:h-6 sm:w-6 sm:rounded-md">
+                  <GmailIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 </span>
                 <span>{CONTACT_INFO.email}</span>
               </a>
 
               <Link
                 to="/admin"
-                className="inline-flex min-h-[40px] items-center text-sm font-bold text-white/75 transition-colors hover:text-white"
+                className="inline-flex min-h-[38px] items-center text-xs font-bold text-white/75 transition-colors hover:text-white sm:min-h-[40px] sm:text-sm"
               >
                 Admin
               </Link>
@@ -159,7 +183,7 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
               <button
                 type="button"
                 onClick={handleScrollTop}
-                className="inline-flex min-h-[40px] cursor-pointer items-center text-sm font-bold text-white/75 transition-colors hover:text-white"
+                className="inline-flex min-h-[38px] cursor-pointer items-center text-xs font-bold text-white/75 transition-colors hover:text-white sm:min-h-[40px] sm:text-sm"
               >
                 Top
               </button>
