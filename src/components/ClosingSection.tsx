@@ -47,11 +47,11 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
         className="closing-stage-vars relative flex flex-col overflow-hidden bg-[#004aad] sm:min-h-[100svh] sm:scroll-mt-16"
       >
         {/* Portrait Stage: Mobile stacks crisp 2-line name in white upper half above portrait; Desktop keeps exact 50/50 inverted split */}
-        <div className="relative flex flex-1 flex-col items-center justify-end overflow-hidden bg-[#004aad] px-4 pt-10 pb-5 sm:justify-center sm:px-8 sm:py-6 lg:px-14">
-          {/* Mobile (< sm): Clean white top 52% behind stacked blue name & upper portrait */}
+        <div className="relative flex flex-1 flex-col items-center justify-end overflow-hidden bg-[#004aad] px-4 pt-16 pb-4 sm:justify-center sm:px-8 sm:py-6 lg:px-14">
+          {/* Mobile (< sm): Clean white top 58% behind stacked blue name & upper portrait */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[56%] bg-white sm:hidden"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[58%] bg-white sm:hidden"
           />
 
           {/* Mobile (< sm): Crisp 2-line MR. COLLINS / AMOAH cleanly readable above portrait */}
@@ -126,7 +126,7 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
                 style={{
                   paddingLeft: '12.47%',
                   paddingRight: '10.03%',
-                  fontSize: 'max(10.5px, calc(var(--hero-h) * 0.0295))',
+                  fontSize: 'max(9.5px, calc(var(--hero-h) * 0.0285))',
                 }}
               >
                 <span>6TH</span>

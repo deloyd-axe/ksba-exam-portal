@@ -276,22 +276,25 @@ export function AdminPage() {
   if (!unlocked) {
     return (
       <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
-        <header className="border-b border-black/[0.07] px-8 py-4 lg:px-14">
-          <div className="mx-auto flex max-w-[1200px] items-center justify-between">
+        <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
+          <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
             <Link to="/">
               <img
                 src="/images/ksb-logo-horizontal.png"
                 alt="KNUST School of Business"
-                className="h-9 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-9"
               />
             </Link>
-            <Link to="/" className="text-sm font-bold text-[#4e4c47] hover:text-[#004aad]">
+            <Link
+              to="/"
+              className="inline-flex min-h-[40px] items-center text-sm font-bold text-[#4e4c47] hover:text-[#004aad]"
+            >
               Back to Site
             </Link>
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center px-6 py-14">
+        <main className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-14">
           <h1 className="text-2xl font-black">Admin Access</h1>
           <form onSubmit={handleUnlock} className="mt-6 space-y-4">
             <div>

@@ -76,7 +76,7 @@ summary,
 }
 
 .closing-stage-vars {
-  --hero-h: clamp(275px, min(46svh, 104vw), 400px);
+  --hero-h: clamp(255px, min(42svh, 96vw), 360px);
   --hero-wordmark-size: min(calc(var(--hero-h) * 0.255), 14.2vw);
 }
 
