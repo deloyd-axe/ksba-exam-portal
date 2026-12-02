@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, Download, Lock, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { COURSES, getCourseBySlug } from '../data/courses';
+import { DeveloperCredit } from '../components/DeveloperCredit';
 import {
   fetchAllSubmissions,
   fetchCourseConfigs,
@@ -332,6 +333,10 @@ export function AdminPage() {
             </button>
           </form>
         </main>
+
+        <footer className="flex items-center justify-center pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-4">
+          <DeveloperCredit tone="on-light" align="center" />
+        </footer>
       </div>
     );
   }
@@ -845,6 +850,10 @@ export function AdminPage() {
           </div>
         )}
       </main>
+
+      <footer className="mx-auto flex max-w-[1280px] items-center justify-end px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-2 sm:px-6 lg:px-14">
+        <DeveloperCredit tone="on-light" align="right" />
+      </footer>
     </div>
   );
 }

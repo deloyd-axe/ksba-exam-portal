@@ -247,6 +247,18 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
   doc.text(CONTACT_INFO.whatsappDisplay, pageW - marginX, footerY + 9.5, { align: 'right' });
   doc.text(CONTACT_INFO.email, pageW - marginX, footerY + 14.5, { align: 'right' });
 
+  // Quiet clickable developer imprint tucked above the bottom edge bar
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.8);
+  doc.setTextColor(156, 160, 168);
+  const creditLabel = 'garailabs.tech';
+  const creditPrefix = 'Platform by ';
+  const creditW = doc.getTextWidth(creditLabel);
+  const prefixW = doc.getTextWidth(creditPrefix);
+  const creditX = pageW - marginX - creditW;
+  doc.text(creditPrefix, creditX - prefixW, footerY + 21);
+  doc.textWithLink(creditLabel, creditX, footerY + 21, { url: 'https://garailabs.tech' });
+
   // Bottom solid KSB blue edge stripe
   doc.setFillColor(0, 74, 173);
   doc.rect(0, pageH - 3, pageW, 3, 'F');

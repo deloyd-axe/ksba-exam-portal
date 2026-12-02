@@ -305,6 +305,17 @@ html.exam-blackout-active .exam-sheet-content {
   }
 }
 
+/* Strictly hide desktop hover preview card on touch / mobile devices */
+.dev-preview-card {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dev-preview-card {
+    display: block;
+  }
+}
+
 /* Sortable table column indicator driven strictly by th[aria-sort] */
 .sortable-table th:has(> button) {
   padding: 0;

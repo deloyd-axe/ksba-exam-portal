@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { CONTACT_INFO } from '../data/courses';
+import { DeveloperCredit } from './DeveloperCredit';
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -140,7 +141,7 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
           </div>
         </div>
 
-        <div className="relative z-20 bg-[#004aad] px-4 pt-0 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-8 lg:px-14">
+        <div className="relative z-30 bg-[#004aad] px-4 pt-0 pb-[calc(1.1rem+env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-6 lg:px-14">
           <div className="flex flex-col items-start justify-between gap-3.5 border-t border-white/15 pt-4 text-white sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 sm:pt-5">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <img
@@ -183,6 +184,10 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
                 Top
               </button>
             </div>
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-start sm:mt-3 sm:justify-end">
+            <DeveloperCredit tone="on-blue" align="right" />
           </div>
         </div>
       </footer>
