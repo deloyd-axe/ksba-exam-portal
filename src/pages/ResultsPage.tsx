@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, BookOpen, Download } from 'lucide-react';
 import { getCourseBySlug } from '../data/courses';
 import {
   fetchCourseConfigs,
@@ -9,6 +9,7 @@ import {
   resolveCourseConfig,
 } from '../lib/examSession';
 import { ClosingSection } from '../components/ClosingSection';
+import { AnswerReviewList } from '../components/AnswerReviewList';
 import type { CourseConfigMap, SubmissionRecord } from '../types/exam';
 
 export function ResultsPage() {
@@ -21,6 +22,7 @@ export function ResultsPage() {
   const [configs, setConfigs] = useState<CourseConfigMap>({});
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
+  const [reviewingRef, setReviewingRef] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchCourseConfigs().then(setConfigs);
@@ -93,7 +95,7 @@ export function ResultsPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[640px] flex-1 px-4 py-10 sm:px-6 sm:py-14">
+        <main className="mx-auto w-full max-w-[700px] flex-1 px-4 py-10 sm:px-6 sm:py-14">
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Results Lookup</h1>
 
           <form
@@ -177,7 +179,7 @@ export function ResultsPage() {
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-4">
+                          <div className="flex flex-wrap items-center gap-3">
                             {scoreVisible ? (
                               <span className="text-xl font-black tabular-nums">
                                 {record.score} / {record.totalQuestions}{' '}
@@ -191,6 +193,27 @@ export function ResultsPage() {
                               </span>
                             )}
 
+                            {scoreVisible && course && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReviewingRef((prev) =>
+                                    prev === record.submissionRef ? null : record.submissionRef,
+                                  )
+                                }
+                                className={`btn-press inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-3.5 text-xs font-bold ${
+                                  reviewingRef === record.submissionRef
+                                    ? 'border-[#004aad] bg-[#eef5ff] text-[#004aad]'
+                                    : 'border-[#d7d4cd] bg-white text-[#1a1917] hover:bg-[#f6f6f4]'
+                                }`}
+                              >
+                                <BookOpen className="h-3.5 w-3.5" strokeWidth={2} />
+                                {reviewingRef === record.submissionRef
+                                  ? 'Hide Review'
+                                  : 'Review Answers'}
+                              </button>
+                            )}
+
                             <button
                               type="button"
                               onClick={() => void handleDownload(record, scoreVisible)}
@@ -202,6 +225,16 @@ export function ResultsPage() {
                             </button>
                           </div>
                         </div>
+
+                        {scoreVisible && course && reviewingRef === record.submissionRef && (
+                          <div className="mt-6">
+                            <AnswerReviewList
+                              questions={course.questions}
+                              answers={record.answers ?? {}}
+                              onClose={() => setReviewingRef(null)}
+                            />
+                          </div>
+                        )}
                       </li>
                     );
                   })}

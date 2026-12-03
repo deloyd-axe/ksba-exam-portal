@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Download, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Download, RotateCcw } from 'lucide-react';
 import { getCourseBySlug } from '../data/courses';
 import {
   clearExamSession,
@@ -25,6 +25,7 @@ import { useExamProtection } from '../lib/examProtection';
 import { SubmitQuizDialog } from '../components/SubmitQuizDialog';
 import { ClosingSection } from '../components/ClosingSection';
 import { ExamWatermark } from '../components/ExamWatermark';
+import { AnswerReviewList } from '../components/AnswerReviewList';
 import type { CourseConfigMap, ExamSession, OptionKey, SubmissionRecord } from '../types/exam';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
@@ -46,7 +47,9 @@ export function QuizPage() {
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [syncingSubmission, setSyncingSubmission] = useState(false);
   const [retryingSync, setRetryingSync] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const autoSyncedRef = useRef<string | null>(null);
+  const reviewSectionRef = useRef<HTMLDivElement>(null);
 
   // Direct-URL check-in state
   const [fullName, setFullName] = useState('');
@@ -365,6 +368,7 @@ export function QuizPage() {
     );
     warnedFiveRef.current = false;
     warnedOneRef.current = false;
+    setShowReview(false);
     setSession(fresh);
     setRemainingMs(getRemainingMs(fresh.deadlineAt));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -752,6 +756,32 @@ export function QuizPage() {
                 </button>
               )}
 
+              {scoreVisible && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !showReview;
+                    setShowReview(next);
+                    if (next) {
+                      window.requestAnimationFrame(() => {
+                        reviewSectionRef.current?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'start',
+                        });
+                      });
+                    }
+                  }}
+                  className={`btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border px-4 text-sm font-bold ${
+                    showReview
+                      ? 'border-[#004aad] bg-[#eef5ff] text-[#004aad]'
+                      : 'border-[#d7d4cd] bg-white text-[#1a1917] hover:bg-[#f6f6f4]'
+                  }`}
+                >
+                  <BookOpen className="h-4 w-4" strokeWidth={2} />
+                  {showReview ? 'Hide Review' : 'Review Answers'}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => void handleDownloadReceipt(scoreVisible)}
@@ -763,6 +793,20 @@ export function QuizPage() {
             </div>
           </main>
         </div>
+
+        {scoreVisible && showReview && (
+          <div
+            ref={reviewSectionRef}
+            className="mx-auto w-full max-w-[700px] px-4 pb-16 sm:px-6 sm:pb-20"
+          >
+            <AnswerReviewList
+              questions={getOrderedQuestions(course, session)}
+              answers={session.answers}
+              optionOrders={session.optionOrders}
+              onClose={() => setShowReview(false)}
+            />
+          </div>
+        )}
 
         <ClosingSection />
       </div>
