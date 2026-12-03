@@ -6,7 +6,7 @@ interface DeveloperCreditProps {
   className?: string;
 }
 
-const DEVELOPER_URL = 'https://garailabs.tech';
+const DEVELOPER_URL = 'https://www.garailabs.tech/projects/ksbsa';
 
 export function DeveloperCredit({
   tone = 'on-blue',
@@ -23,21 +23,25 @@ export function DeveloperCredit({
         : 'right-0';
 
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${className}`}>
-      <span className={isOnBlue ? 'text-white/50' : 'text-[#6e6c64]/70'}>Developed by</span>
+    <p
+      className={`inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-semibold sm:text-xs ${className}`}
+    >
+      <span className={isOnBlue ? 'text-white/55' : 'text-[#6e6c64]/75'}>
+        Developed &amp; maintained by
+      </span>
 
       <span className="group/dev relative inline-flex items-center">
         <a
           href={DEVELOPER_URL}
           target="_blank"
-          rel="noopener noreferrer"
-          className={`inline-flex items-center gap-0.5 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          rel="noopener"
+          className={`inline-flex items-center gap-0.5 font-bold underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isOnBlue
-              ? 'text-white/75 decoration-white/35 underline-offset-2 hover:text-white hover:underline focus-visible:outline-white'
-              : 'text-[#4e4c47] decoration-[#004aad]/40 underline-offset-2 hover:text-[#1a1917] hover:underline focus-visible:outline-[#004aad]'
+              ? 'text-white/80 decoration-white/35 hover:text-white hover:decoration-white focus-visible:outline-white'
+              : 'text-[#4e4c47] decoration-[#4e4c47]/35 hover:text-[#1a1917] hover:decoration-[#1a1917] focus-visible:outline-[#004aad]'
           }`}
         >
-          <span>GaraiLabs</span>
+          <span>Ewoke Lenny Bryan · Gar AI Labs</span>
           <ArrowUpRight className="h-3 w-3 shrink-0 opacity-75" strokeWidth={2.25} />
         </a>
 
@@ -57,16 +61,16 @@ export function DeveloperCredit({
           <span className="flex items-center justify-between border-t border-black/[0.07] bg-white px-3.5 py-2.5 text-left">
             <span className="min-w-0">
               <span className="block truncate text-xs font-black tracking-tight text-[#1a1917]">
-                GaraiLabs
+                Ewoke Lenny Bryan · Gar AI Labs
               </span>
               <span className="block truncate text-[11px] font-semibold text-[#6e6c64]">
-                garailabs.tech
+                garailabs.tech/projects/ksbsa
               </span>
             </span>
             <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#1a1917]" strokeWidth={2.25} />
           </span>
         </span>
       </span>
-    </span>
+    </p>
   );
 }

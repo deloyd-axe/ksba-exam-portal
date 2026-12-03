@@ -251,13 +251,15 @@ export async function downloadResultReceiptPdf(input: ResultReceiptInput): Promi
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6.8);
   doc.setTextColor(156, 160, 168);
-  const creditLabel = 'garailabs.tech';
-  const creditPrefix = 'Platform by ';
+  const creditLabel = 'Ewoke Lenny Bryan · Gar AI Labs';
+  const creditPrefix = 'Developed & maintained by ';
   const creditW = doc.getTextWidth(creditLabel);
   const prefixW = doc.getTextWidth(creditPrefix);
   const creditX = pageW - marginX - creditW;
   doc.text(creditPrefix, creditX - prefixW, footerY + 21);
-  doc.textWithLink(creditLabel, creditX, footerY + 21, { url: 'https://garailabs.tech' });
+  doc.textWithLink(creditLabel, creditX, footerY + 21, {
+    url: 'https://www.garailabs.tech/projects/ksbsa',
+  });
 
   // Bottom solid KSB blue edge stripe
   doc.setFillColor(0, 74, 173);
