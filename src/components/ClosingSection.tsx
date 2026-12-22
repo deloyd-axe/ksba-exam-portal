@@ -35,10 +35,6 @@ interface ClosingSectionProps {
 
 export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
   function ClosingSection({ id }, ref) {
-    const handleScrollTop = () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     return (
       <footer
         ref={ref}
@@ -155,7 +151,7 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:ml-auto sm:justify-end sm:gap-6">
               <a
                 href={CONTACT_INFO.whatsappHref}
                 target="_blank"
@@ -170,19 +166,11 @@ export const ClosingSection = forwardRef<HTMLElement, ClosingSectionProps>(
                 href={CONTACT_INFO.emailHref}
                 className="inline-flex min-h-[38px] items-center gap-2 text-xs font-bold text-white transition-opacity hover:opacity-80 sm:min-h-[40px] sm:text-sm"
               >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-white sm:h-6 sm:w-6 sm:rounded-md">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-white sm:h-6 sm:w-6 sm:rounded-[12px]">
                   <GmailIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                 </span>
                 <span>{CONTACT_INFO.email}</span>
               </a>
-
-              <button
-                type="button"
-                onClick={handleScrollTop}
-                className="hidden min-h-[40px] cursor-pointer items-center text-sm font-bold text-white/75 transition-colors hover:text-white sm:inline-flex"
-              >
-                Top
-              </button>
             </div>
           </div>
 

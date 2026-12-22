@@ -82,7 +82,7 @@ export function AnswerReviewList({
           <button
             type="button"
             onClick={onClose}
-            className="btn-press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-xs font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+            className="btn-press inline-flex h-9 items-center gap-1.5 rounded-[20px] border border-[#d7d4cd] bg-white px-3.5 text-xs font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
           >
             Hide Review
           </button>
@@ -104,7 +104,7 @@ export function AnswerReviewList({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.key)}
-              className={`btn-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] px-3.5 text-xs font-bold tabular-nums transition-colors ${
+              className={`btn-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[16px] px-3.5 text-xs font-bold tabular-nums transition-colors ${
                 active
                   ? 'bg-[#004aad] text-white'
                   : 'border border-[#d7d4cd] bg-white text-[#4e4c47] hover:bg-[#f6f6f4]'
@@ -199,7 +199,7 @@ export function AnswerReviewList({
                     return (
                       <li
                         key={opt.key}
-                        className={`flex flex-col gap-1 rounded-[10px] px-3 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 ${rowStyle}`}
+                        className={`flex flex-col gap-1 rounded-[20px] px-3 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 ${rowStyle}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <span className={`w-5 shrink-0 text-sm font-extrabold ${letterStyle}`}>

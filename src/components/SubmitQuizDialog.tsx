@@ -74,7 +74,7 @@ export function SubmitQuizDialog({
           type="button"
           onClick={() => dialogRef.current?.close('cancel')}
           aria-label="Close"
-          className="btn-press -mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6e6c64] hover:bg-black/[0.04] hover:text-[#1a1917]"
+          className="btn-press -mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] text-[#6e6c64] hover:bg-black/[0.04] hover:text-[#1a1917]"
         >
           <X className="h-5 w-5" strokeWidth={1.75} />
         </button>
@@ -108,14 +108,14 @@ export function SubmitQuizDialog({
           type="submit"
           value="cancel"
           autoFocus
-          className="btn-press h-11 flex-1 rounded-[10px] border border-[#d7d4cd] bg-white px-5 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4] sm:flex-none"
+          className="btn-press h-11 flex-1 rounded-[20px] border border-[#d7d4cd] bg-white px-5 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4] sm:flex-none"
         >
           Return
         </button>
         <button
           type="submit"
           value="confirm"
-          className="btn-press h-11 flex-1 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] sm:flex-none"
+          className="btn-press h-11 flex-1 rounded-full bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] sm:flex-none"
         >
           Submit
         </button>

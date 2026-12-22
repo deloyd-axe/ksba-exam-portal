@@ -116,7 +116,7 @@ export function ResultsPage() {
                 value={indexNumber}
                 onChange={(e) => setIndexNumber(e.target.value)}
                 placeholder="2094812 or Kwame Mensah"
-                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
+                className="mt-1.5 h-11 w-full rounded-[16px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
               />
             </div>
 
@@ -134,7 +134,7 @@ export function ResultsPage() {
                 value={submissionRef}
                 onChange={(e) => setSubmissionRef(e.target.value)}
                 placeholder="KSB-INTR-..."
-                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
+                className="mt-1.5 h-11 w-full rounded-[16px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
               />
             </div>
 
@@ -142,7 +142,7 @@ export function ResultsPage() {
               <button
                 type="submit"
                 disabled={searching}
-                className="btn-press h-11 w-full rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] disabled:opacity-50 sm:w-auto"
+                className="btn-press h-11 w-full rounded-full bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] disabled:opacity-50 sm:w-auto"
               >
                 {searching ? 'Checking…' : 'Check'}
               </button>
@@ -201,7 +201,7 @@ export function ResultsPage() {
                                     prev === record.submissionRef ? null : record.submissionRef,
                                   )
                                 }
-                                className={`btn-press inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-3.5 text-xs font-bold ${
+                                className={`btn-press inline-flex h-10 items-center gap-1.5 rounded-[16px] border px-3.5 text-xs font-bold ${
                                   reviewingRef === record.submissionRef
                                     ? 'border-[#004aad] bg-[#eef5ff] text-[#004aad]'
                                     : 'border-[#d7d4cd] bg-white text-[#1a1917] hover:bg-[#f6f6f4]'
@@ -218,7 +218,7 @@ export function ResultsPage() {
                               type="button"
                               onClick={() => void handleDownload(record, scoreVisible)}
                               aria-label={`Download results ${record.submissionRef}`}
-                              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-xs font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+                              className="btn-press inline-flex h-10 items-center gap-1.5 rounded-[20px] border border-[#d7d4cd] bg-white px-3.5 text-xs font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
                             >
                               <Download className="h-3.5 w-3.5" strokeWidth={2} />
                               Download Results

@@ -411,7 +411,7 @@ export function QuizPage() {
         <h1 className="text-2xl font-black">Quiz not found</h1>
         <Link
           to="/"
-          className="btn-press mt-6 inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+          className="btn-press mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           Back to Quizzes
@@ -447,7 +447,7 @@ export function QuizPage() {
           <div className="mt-8 flex items-center gap-4">
             <Link
               to="/#quizzes"
-              className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+              className="btn-press inline-flex h-11 items-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Back to Quizzes
@@ -548,7 +548,7 @@ export function QuizPage() {
                 onBlur={() => setNameTouched(true)}
                 aria-invalid={showNameError ? 'true' : 'false'}
                 placeholder="Kwame Mensah"
-                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
+                className="field-input mt-1.5 h-11 w-full rounded-[16px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold outline-none focus:border-[#004aad] sm:text-sm"
               />
               {showNameError && (
                 <p className="mt-1 text-xs font-semibold text-[#ba342a]">Enter your name.</p>
@@ -576,7 +576,7 @@ export function QuizPage() {
                 onBlur={() => setIndexTouched(true)}
                 aria-invalid={showIndexError ? 'true' : 'false'}
                 placeholder="2094812"
-                className="field-input mt-1.5 h-11 w-full rounded-[10px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
+                className="field-input mt-1.5 h-11 w-full rounded-[16px] border border-[#d7d4cd] bg-white px-3.5 text-base font-semibold uppercase outline-none focus:border-[#004aad] sm:text-sm"
               />
               {showIndexError && (
                 <p className="mt-1 text-xs font-semibold text-[#ba342a]">
@@ -610,14 +610,14 @@ export function QuizPage() {
             <div className="flex items-center justify-end gap-3 pt-4">
               <Link
                 to="/"
-                className="btn-press inline-flex h-11 items-center rounded-[10px] border border-[#d7d4cd] bg-white px-5 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+                className="btn-press inline-flex h-11 items-center rounded-[20px] border border-[#d7d4cd] bg-white px-5 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={checkingAttempts}
-                className="btn-press h-11 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] disabled:opacity-50"
+                className="btn-press h-11 rounded-full bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88] disabled:opacity-50"
               >
                 {checkingAttempts ? 'Starting…' : 'Start Quiz'}
               </button>
@@ -739,7 +739,7 @@ export function QuizPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/"
-                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={2} />
                 Keep Result
@@ -749,7 +749,7 @@ export function QuizPage() {
                 <button
                   type="button"
                   onClick={() => void handleRetake()}
-                  className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#004aad] bg-white px-5 text-sm font-bold text-[#004aad] hover:bg-[#eef5ff]"
+                  className="btn-press inline-flex h-11 items-center gap-2 rounded-[16px] border border-[#004aad] bg-white px-5 text-sm font-bold text-[#004aad] hover:bg-[#eef5ff]"
                 >
                   <RotateCcw className="h-4 w-4" strokeWidth={2} />
                   Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
@@ -771,7 +771,7 @@ export function QuizPage() {
                       });
                     }
                   }}
-                  className={`btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border px-4 text-sm font-bold ${
+                  className={`btn-press inline-flex h-11 items-center gap-2 rounded-[16px] border px-4 text-sm font-bold ${
                     showReview
                       ? 'border-[#004aad] bg-[#eef5ff] text-[#004aad]'
                       : 'border-[#d7d4cd] bg-white text-[#1a1917] hover:bg-[#f6f6f4]'
@@ -785,7 +785,7 @@ export function QuizPage() {
               <button
                 type="button"
                 onClick={() => void handleDownloadReceipt(scoreVisible)}
-                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-[20px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
               >
                 <Download className="h-4 w-4" strokeWidth={2} />
                 Download Results
@@ -845,7 +845,7 @@ export function QuizPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/"
-              className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
+              className="btn-press inline-flex h-11 items-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Back to Quizzes
@@ -854,7 +854,7 @@ export function QuizPage() {
               <button
                 type="button"
                 onClick={() => void handleRetake()}
-                className="btn-press inline-flex h-11 items-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4]"
+                className="btn-press inline-flex h-11 items-center gap-2 rounded-[20px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4]"
               >
                 <RotateCcw className="h-4 w-4" strokeWidth={2} />
                 Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
@@ -917,7 +917,7 @@ export function QuizPage() {
               e.stopPropagation();
               dismissShield();
             }}
-            className="btn-press mt-6 h-11 rounded-[10px] bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88]"
+            className="btn-press mt-6 h-11 rounded-full bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88]"
           >
             Resume Quiz
           </button>
@@ -959,7 +959,7 @@ export function QuizPage() {
             <div
               role="timer"
               aria-label={`Time remaining ${formatCountdown(remainingMs)}`}
-              className={`inline-flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-sm font-black tabular-nums sm:px-3 sm:text-base ${
+              className={`inline-flex items-center gap-1.5 rounded-[16px] px-2.5 py-1.5 text-sm font-black tabular-nums sm:px-3 sm:text-base ${
                 isCritical
                   ? 'timer-critical-blink'
                   : isWarning
@@ -974,7 +974,7 @@ export function QuizPage() {
             <button
               type="button"
               onClick={() => setSubmitModalOpen(true)}
-              className="btn-press h-9 rounded-[10px] bg-[#004aad] px-3.5 text-xs font-bold text-white hover:bg-[#003a88] sm:h-10 sm:px-5 sm:text-sm"
+              className="btn-press h-9 rounded-full bg-[#004aad] px-3.5 text-xs font-bold text-white hover:bg-[#003a88] sm:h-10 sm:px-5 sm:text-sm"
             >
               Submit
             </button>
@@ -1042,7 +1042,7 @@ export function QuizPage() {
                       <label
                         key={opt.key}
                         htmlFor={inputId}
-                        className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[10px] px-3 py-3 transition-colors active:bg-[#eef5ff]/70 sm:min-h-0 sm:py-2.5 ${
+                        className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[16px] px-3 py-3 transition-colors active:bg-[#eef5ff]/70 sm:min-h-0 sm:py-2.5 ${
                           isSelected
                             ? 'bg-[#eef5ff] text-[#1a1917]'
                             : 'bg-transparent text-[#4e4c47] hover:bg-[#f6f6f4]'
@@ -1094,7 +1094,7 @@ export function QuizPage() {
                   type="button"
                   onClick={() => handleGoToPage(pageIdx)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`relative h-10 w-10 shrink-0 cursor-pointer rounded-[10px] text-sm font-bold tabular-nums transition-colors ${
+                  className={`relative h-10 w-10 shrink-0 cursor-pointer rounded-[16px] text-sm font-bold tabular-nums transition-colors ${
                     isCurrent
                       ? 'bg-[#eef5ff] font-black text-[#004aad]'
                       : allAnswered
@@ -1125,7 +1125,7 @@ export function QuizPage() {
               type="button"
               disabled={currentPage === 0}
               onClick={() => handleGoToPage(currentPage - 1)}
-              className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4] disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-0 sm:px-5"
+              className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[20px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4] disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-0 sm:px-5"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Previous
@@ -1147,7 +1147,7 @@ export function QuizPage() {
                     type="button"
                     onClick={() => handleGoToPage(pageIdx)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={`relative h-9 w-9 cursor-pointer rounded-[10px] text-sm font-bold tabular-nums transition-colors ${
+                    className={`relative h-9 w-9 cursor-pointer rounded-[16px] text-sm font-bold tabular-nums transition-colors ${
                       isCurrent
                         ? 'font-black text-[#004aad] underline decoration-2 underline-offset-4'
                         : allAnswered
@@ -1171,7 +1171,7 @@ export function QuizPage() {
               <button
                 type="button"
                 onClick={() => setSubmitModalOpen(true)}
-                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-6"
+                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-6"
               >
                 Submit
               </button>
@@ -1179,7 +1179,7 @@ export function QuizPage() {
               <button
                 type="button"
                 onClick={() => handleGoToPage(currentPage + 1)}
-                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-[10px] bg-[#004aad] px-4 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-5"
+                className="btn-press inline-flex h-11 min-w-[112px] items-center justify-center gap-2 rounded-full bg-[#004aad] px-4 text-sm font-bold text-white hover:bg-[#003a88] sm:min-w-0 sm:px-5"
               >
                 Next
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
