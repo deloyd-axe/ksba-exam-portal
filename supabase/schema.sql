@@ -16,6 +16,7 @@ create table if not exists public.exam_submissions (
   course_slug text not null,
   course_title text not null,
   student_name text not null,
+  student_email text,
   index_number text not null,
   attempt_number integer not null check (attempt_number >= 1),
   started_at timestamptz not null,
