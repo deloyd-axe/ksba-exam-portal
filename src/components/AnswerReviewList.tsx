@@ -65,7 +65,7 @@ export function AnswerReviewList({
   return (
     <section
       aria-label="Answer review"
-      className="border-t border-black/[0.08] pt-8 sm:pt-10"
+      className="pt-8 sm:pt-10"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -93,7 +93,7 @@ export function AnswerReviewList({
       <div
         role="tablist"
         aria-label="Filter reviewed questions"
-        className="mt-5 flex flex-wrap items-center gap-2 border-b border-black/[0.08] pb-4"
+        className="mt-5 flex flex-wrap items-center gap-2 pb-4"
       >
         {filterButtons.map((tab) => {
           const active = filter === tab.key;
@@ -126,7 +126,7 @@ export function AnswerReviewList({
               : 'No questions match this filter.'}
         </p>
       ) : (
-        <ol className="divide-y divide-black/[0.08]">
+        <ol className="space-y-4">
           {visibleItems.map(({ question, displayNumber, selectedKey, status }) => {
             const optOrder = optionOrders?.[question.id];
             const orderedOptions =
@@ -137,7 +137,7 @@ export function AnswerReviewList({
                 : question.options;
 
             return (
-              <li key={question.id} className="py-6 sm:py-7">
+              <li key={question.id} className="rounded-[20px] bg-[#f6f7f9] p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[15px] font-bold leading-relaxed text-[#1a1917] sm:text-base">
                     <span className="mr-2 font-black text-[#004aad] tabular-nums">

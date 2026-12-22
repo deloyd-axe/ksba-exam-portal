@@ -631,7 +631,7 @@ export function QuizPage() {
     );
   }
 
-  // Submitted Confirmation — publishes grade (or holds if Admin enabled Hold) + 2-attempt retake choice
+  // Submitted Confirmation — matches the redesigned Official Result Slip & zero-divider aesthetic
   if (session.status === 'submitted') {
     const answeredCount = countAnswered(session.answers);
     const attemptNumber = session.attemptNumber ?? 1;
@@ -647,48 +647,131 @@ export function QuizPage() {
           }
         : gradeAnswers(course.questions, session.answers);
 
+    const pct = Math.max(0, Math.min(100, grade.percentage));
+    const bandBg =
+      pct >= 70 ? 'bg-[#edf9f0]' : pct >= 50 ? 'bg-[#ecf2fc]' : 'bg-[#fdf0ef]';
+    const bandText =
+      pct >= 70 ? 'text-[#1f7a4d]' : pct >= 50 ? 'text-[#004aad]' : 'text-[#b3261e]';
+    const bandBar =
+      pct >= 70 ? 'bg-[#1f7a4d]' : pct >= 50 ? 'bg-[#004aad]' : 'bg-[#b3261e]';
+    const bandLabel =
+      pct >= 70 ? 'Distinction band' : pct >= 50 ? 'Pass band' : 'Review advised';
+
+    const metaTiles: Array<{ label: string; value: string; highlight?: boolean }> = [
+      { label: 'Student name', value: session.student.fullName },
+      { label: 'Reference number', value: session.student.indexNumber || '—' },
+      {
+        label: 'Attempt',
+        value: unlimited
+          ? `Attempt ${attemptNumber}`
+          : `Attempt ${attemptNumber} of ${courseConfig.maxAttempts}`,
+      },
+      {
+        label: 'Time taken',
+        value: session.submittedAt
+          ? formatDurationUsed(session.startedAt, session.submittedAt)
+          : '—',
+      },
+      { label: 'Answered', value: `${answeredCount} of ${grade.totalQuestions}` },
+      { label: 'Receipt ID', value: session.submissionRef ?? '—', highlight: true },
+    ];
+
     return (
-      <div className="bg-white text-[#1a1917]">
+      <div className="bg-white text-[#15171c]">
         <div className="flex flex-col sm:min-h-[100svh]">
-          <header className="border-b border-black/[0.07] px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 sm:px-8 sm:py-4 lg:px-14">
-            <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4">
-              <Link to="/">
+          <header className="sticky top-0 z-30 border-b border-black/[0.04] bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-sm">
+            <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-4 px-4 sm:h-16 sm:px-8 lg:px-14">
+              <Link to="/" className="inline-flex shrink-0 items-center">
                 <img
                   src="/images/ksb-logo-horizontal.png"
                   alt="KNUST School of Business"
-                  className="h-7 w-auto object-contain sm:h-9"
+                  className="h-7 w-auto object-contain sm:h-8 lg:h-9"
                 />
               </Link>
-              <Link to="/results" className="text-sm font-bold text-[#4e4c47] hover:text-[#004aad]">
-                Results Lookup
+              <Link
+                to="/results"
+                className="inline-flex h-9 items-center rounded-full bg-[#f6f7f9] px-4 text-xs font-bold text-[#3f3d38] transition-colors hover:bg-[#e7effa] hover:text-[#004aad] sm:text-sm"
+              >
+                All results
               </Link>
             </div>
           </header>
 
-          <main className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-14">
-            <h1 className="text-2xl font-black leading-snug">{course.title}</h1>
+          <main className="mx-auto flex w-full max-w-[660px] flex-1 flex-col justify-center px-4 py-10 sm:px-6 sm:py-14">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#e7effa] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.05em] text-[#004aad]">
+                {unlimited ? `Attempt ${attemptNumber}` : `Attempt ${attemptNumber} of ${courseConfig.maxAttempts}`}
+              </span>
+              {session.submittedAt && (
+                <span className="text-xs font-medium text-[#5c584f]">
+                  {new Date(session.submittedAt).toLocaleString([], {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              )}
+            </div>
 
+            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-[#15171c] sm:text-3xl">
+              {course.title}
+            </h1>
+
+            {/* Focal Score Card with Visual Gauge */}
             {scoreVisible ? (
-              <div className="mt-7 flex items-baseline justify-between gap-4">
-                <span className="text-5xl font-black tracking-tight text-[#1a1917] tabular-nums">
-                  {grade.score}
-                  <span className="text-2xl font-extrabold text-[#6e6c64]">
-                    {' '}
-                    / {grade.totalQuestions}
-                  </span>
-                </span>
-                <span className="text-2xl font-black text-[#004aad] tabular-nums">
-                  {grade.percentage}%
-                </span>
+              <div className={`mt-6 rounded-[24px] p-6 sm:p-7 ${bandBg}`}>
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#5c584f]">
+                      Final score
+                    </p>
+                    <p className="mt-1.5 text-5xl font-extrabold tracking-tight text-[#15171c] tabular-nums sm:text-6xl">
+                      {grade.score}
+                      <span className="text-2xl font-bold text-[#5c584f]">
+                        {' '}
+                        / {grade.totalQuestions}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="text-right">
+                    <p className={`text-3xl font-extrabold leading-none tabular-nums sm:text-4xl ${bandText}`}>
+                      {pct}%
+                    </p>
+                    <p className={`mt-1.5 text-[11px] font-bold uppercase tracking-[0.05em] ${bandText}`}>
+                      {bandLabel}
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  role="progressbar"
+                  aria-label="Percentage score"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={pct}
+                  className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-white"
+                >
+                  <div
+                    className={`h-full rounded-full ${bandBar}`}
+                    style={{ width: `${pct > 0 ? Math.max(3, pct) : 0}%` }}
+                  />
+                </div>
               </div>
             ) : (
-              <p className="mt-5 text-sm font-bold text-[#4e4c47]">
-                Submission recorded. Scores will appear in Results Lookup once released.
-              </p>
+              <div className="mt-6 rounded-[24px] bg-[#f6f7f9] p-6">
+                <p className="text-base font-extrabold text-[#15171c]">
+                  Submission recorded
+                </p>
+                <p className="mt-1 text-sm font-medium text-[#5c584f]">
+                  Your answers are saved. Scores will appear in Results once released.
+                </p>
+              </div>
             )}
 
             {session.syncStatus === 'pending' && !syncingSubmission && (
-              <div className="mt-4 flex items-center justify-between gap-3 border-y border-[#e9d8b4] py-2.5 text-xs font-bold text-[#7c4b0b]">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-[18px] bg-[#fdf1dc] px-4 py-3 text-xs font-bold text-[#8a5408]">
                 <span>Saved locally — waiting to sync with server.</span>
                 <button
                   type="button"
@@ -701,64 +784,35 @@ export function QuizPage() {
               </div>
             )}
 
-            <dl className="mt-8 divide-y divide-black/[0.07] border-y border-black/[0.07] text-sm">
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Name</dt>
-                <dd className="font-extrabold">{session.student.fullName}</dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Reference Number</dt>
-                <dd className="font-extrabold tabular-nums">
-                  {session.student.indexNumber || '—'}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Attempt</dt>
-                <dd className="font-extrabold tabular-nums">
-                  {unlimited ? `Attempt ${attemptNumber}` : `${attemptNumber} / ${courseConfig.maxAttempts}`}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Receipt ID</dt>
-                <dd className="font-extrabold text-[#004aad] tabular-nums">
-                  {session.submissionRef}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Answered</dt>
-                <dd className="font-extrabold tabular-nums">
-                  {answeredCount} / {grade.totalQuestions}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Time Taken</dt>
-                <dd className="font-extrabold tabular-nums">
-                  {session.submittedAt
-                    ? formatDurationUsed(session.startedAt, session.submittedAt)
-                    : '—'}
-                </dd>
-              </div>
+            {/* Zero-divider 2-column Rounded Metadata Tiles */}
+            <dl className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {metaTiles.map((tile) => (
+                <div key={tile.label} className="rounded-[18px] bg-[#f6f7f9] px-4 py-3.5">
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5c584f]">
+                    {tile.label}
+                  </dt>
+                  <dd
+                    className={`mt-1 truncate text-sm font-bold tabular-nums ${
+                      tile.highlight ? 'text-[#004aad]' : 'text-[#15171c]'
+                    }`}
+                  >
+                    {tile.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/"
-                className="btn-press inline-flex h-11 items-center gap-2 rounded-full bg-[#004aad] px-5 text-sm font-bold text-white hover:bg-[#003a88]"
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-                Keep Result
-              </Link>
-
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
               {canRetake && (
                 <button
                   type="button"
                   onClick={() => void handleRetake()}
-                  className="btn-press inline-flex h-11 items-center gap-2 rounded-[16px] border border-[#004aad] bg-white px-5 text-sm font-bold text-[#004aad] hover:bg-[#eef5ff]"
+                  className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#004aad] px-6 text-sm font-bold text-white hover:bg-[#003a88]"
                 >
-                  <RotateCcw className="h-4 w-4" strokeWidth={2} />
+                  <RotateCcw className="h-4 w-4" strokeWidth={2.1} />
                   {unlimited
-                    ? `Try Again (Attempt ${attemptNumber + 1})`
-                    : `Retake Quiz (Attempt ${attemptNumber + 1} of ${courseConfig.maxAttempts})`}
+                    ? `Try again (Attempt ${attemptNumber + 1})`
+                    : `Retake quiz (${attemptNumber + 1}/${courseConfig.maxAttempts})`}
                 </button>
               )}
 
@@ -777,25 +831,33 @@ export function QuizPage() {
                       });
                     }
                   }}
-                  className={`btn-press inline-flex h-11 items-center gap-2 rounded-[16px] border px-4 text-sm font-bold ${
+                  className={`btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors ${
                     showReview
-                      ? 'border-[#004aad] bg-[#eef5ff] text-[#004aad]'
-                      : 'border-[#d7d4cd] bg-white text-[#1a1917] hover:bg-[#f6f6f4]'
+                      ? 'bg-[#e7effa] text-[#004aad]'
+                      : 'bg-[#f6f7f9] text-[#15171c] hover:bg-[#e7effa] hover:text-[#004aad]'
                   }`}
                 >
-                  <BookOpen className="h-4 w-4" strokeWidth={2} />
-                  {showReview ? 'Hide Review' : 'Review Answers'}
+                  <BookOpen className="h-4 w-4" strokeWidth={2.1} />
+                  {showReview ? 'Hide review' : 'Review answers'}
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => void handleDownloadReceipt(scoreVisible)}
-                className="btn-press inline-flex h-11 items-center gap-2 rounded-[20px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#4e4c47] hover:bg-[#f6f6f4]"
+                className="btn-press inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#f6f7f9] px-5 text-sm font-bold text-[#3f3d38] transition-colors hover:bg-[#e7effa] hover:text-[#004aad]"
               >
-                <Download className="h-4 w-4" strokeWidth={2} />
-                Download Results
+                <Download className="h-4 w-4" strokeWidth={2.1} />
+                PDF slip
               </button>
+
+              <Link
+                to="/"
+                className="btn-press inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-[#5c584f] transition-colors hover:text-[#004aad]"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
+                Quizzes
+              </Link>
             </div>
           </main>
         </div>
@@ -803,7 +865,7 @@ export function QuizPage() {
         {scoreVisible && showReview && (
           <div
             ref={reviewSectionRef}
-            className="mx-auto w-full max-w-[700px] px-4 pb-16 sm:px-6 sm:pb-20"
+            className="mx-auto w-full max-w-[740px] px-4 pb-16 sm:px-6 sm:pb-20"
           >
             <AnswerReviewList
               questions={getOrderedQuestions(course, session)}
