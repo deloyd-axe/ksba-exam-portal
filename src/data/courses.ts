@@ -130,10 +130,10 @@ export function getCourseBySlug(slug: string | undefined): CourseQuiz | undefine
 }
 
 export const CONTACT_INFO = {
-  whatsappDisplay: '+233 24 000 0000',
-  whatsappHref: 'https://wa.me/233240000000',
-  email: 'ksbsa.vp@gmail.com',
-  emailHref: 'mailto:ksbsa.vp@gmail.com',
+  whatsappDisplay: '0509343214',
+  whatsappHref: 'https://wa.me/233509343214',
+  email: 'garailabs@gmail.com',
+  emailHref: 'mailto:garailabs@gmail.com',
 } as const;
 
 export const EXAM_RULES: string[] = [
