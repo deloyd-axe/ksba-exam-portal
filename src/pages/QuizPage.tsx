@@ -15,6 +15,7 @@ import {
   getOrderedQuestions,
   getRemainingMs,
   gradeAnswers,
+  isUnlimitedAttempts,
   loadExamSession,
   postSubmissionToServer,
   recordSubmission,
@@ -356,7 +357,7 @@ export function QuizPage() {
       session.student.indexNumber,
       session.student.fullName,
     );
-    if (priorAttempts >= courseConfig.maxAttempts) {
+    if (!isUnlimitedAttempts(courseConfig.maxAttempts) && priorAttempts >= courseConfig.maxAttempts) {
       return;
     }
     clearExamSession(course.slug);
@@ -394,7 +395,9 @@ export function QuizPage() {
       studentName: session.student.fullName,
       indexNumber: session.student.indexNumber,
       attemptNumber: session.attemptNumber ?? 1,
-      maxAttempts: courseConfig.maxAttempts,
+      maxAttempts: isUnlimitedAttempts(courseConfig.maxAttempts)
+        ? undefined
+        : courseConfig.maxAttempts,
       answeredCount: countAnswered(session.answers),
       totalQuestions: computed.totalQuestions,
       durationUsedLabel: formatDurationUsed(session.startedAt, session.submittedAt),
@@ -484,7 +487,7 @@ export function QuizPage() {
           normalizedIndex,
           trimmedName,
         );
-        if (priorAttempts >= courseConfig.maxAttempts) {
+        if (!isUnlimitedAttempts(courseConfig.maxAttempts) && priorAttempts >= courseConfig.maxAttempts) {
           setAttemptLimitError(
             `Maximum ${courseConfig.maxAttempts} attempts reached for ${normalizedIndex || trimmedName}.`,
           );
@@ -632,7 +635,8 @@ export function QuizPage() {
   if (session.status === 'submitted') {
     const answeredCount = countAnswered(session.answers);
     const attemptNumber = session.attemptNumber ?? 1;
-    const canRetake = attemptNumber < courseConfig.maxAttempts && courseConfig.isOpen;
+    const unlimited = isUnlimitedAttempts(courseConfig.maxAttempts);
+    const canRetake = (unlimited || attemptNumber < courseConfig.maxAttempts) && courseConfig.isOpen;
     const scoreVisible = courseConfig.scoreRelease === 'immediate';
     const grade =
       typeof session.score === 'number'
@@ -709,9 +713,9 @@ export function QuizPage() {
                 </dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
-                <dt className="font-semibold text-[#6e6c64]">Attempts</dt>
+                <dt className="font-semibold text-[#6e6c64]">Attempt</dt>
                 <dd className="font-extrabold tabular-nums">
-                  {attemptNumber} / {courseConfig.maxAttempts}
+                  {unlimited ? `Attempt ${attemptNumber}` : `${attemptNumber} / ${courseConfig.maxAttempts}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-3.5">
@@ -752,7 +756,9 @@ export function QuizPage() {
                   className="btn-press inline-flex h-11 items-center gap-2 rounded-[16px] border border-[#004aad] bg-white px-5 text-sm font-bold text-[#004aad] hover:bg-[#eef5ff]"
                 >
                   <RotateCcw className="h-4 w-4" strokeWidth={2} />
-                  Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
+                  {unlimited
+                    ? `Try Again (Attempt ${attemptNumber + 1})`
+                    : `Retake Quiz (Attempt ${attemptNumber + 1} of ${courseConfig.maxAttempts})`}
                 </button>
               )}
 
@@ -816,7 +822,8 @@ export function QuizPage() {
   // Expired Cutoff — allows Retake if Attempt 1 of 2
   if (session.status === 'expired') {
     const attemptNumber = session.attemptNumber ?? 1;
-    const canRetake = attemptNumber < courseConfig.maxAttempts && courseConfig.isOpen;
+    const unlimited = isUnlimitedAttempts(courseConfig.maxAttempts);
+    const canRetake = (unlimited || attemptNumber < courseConfig.maxAttempts) && courseConfig.isOpen;
 
     return (
       <div className="flex min-h-[100svh] flex-col bg-white text-[#1a1917]">
@@ -857,7 +864,9 @@ export function QuizPage() {
                 className="btn-press inline-flex h-11 items-center gap-2 rounded-[20px] border border-[#d7d4cd] bg-white px-4 text-sm font-bold text-[#1a1917] hover:bg-[#f6f6f4]"
               >
                 <RotateCcw className="h-4 w-4" strokeWidth={2} />
-                Retake Quiz (Attempt {attemptNumber + 1} of {courseConfig.maxAttempts})
+                {unlimited
+                  ? `Try Again (Attempt ${attemptNumber + 1})`
+                  : `Retake Quiz (Attempt ${attemptNumber + 1} of ${courseConfig.maxAttempts})`}
               </button>
             )}
           </div>
@@ -946,7 +955,9 @@ export function QuizPage() {
               <p className="truncate text-[11px] font-semibold text-[#6e6c64] tabular-nums sm:text-xs">
                 {session.student.fullName}
                 {session.student.indexNumber ? ` · ${session.student.indexNumber}` : ''} · Attempt{' '}
-                {session.attemptNumber ?? 1}/{courseConfig.maxAttempts}
+                {isUnlimitedAttempts(courseConfig.maxAttempts)
+                  ? session.attemptNumber ?? 1
+                  : `${session.attemptNumber ?? 1}/${courseConfig.maxAttempts}`}
               </p>
             </div>
           </div>

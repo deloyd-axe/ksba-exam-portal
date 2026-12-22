@@ -878,18 +878,20 @@ export function AdminPage() {
                         <label className="block">
                           <span className="text-[11px] font-semibold text-[#5c584f]">Attempts</span>
                           <select
-                            value={cfg.maxAttempts}
+                            value={cfg.maxAttempts >= 100 ? 999 : cfg.maxAttempts}
                             aria-label={`Max attempts for ${course.title}`}
                             onChange={(e) =>
                               void handleUpdateCourseConfig(course.slug, {
-                                maxAttempts: Number(e.target.value) || 2,
+                                maxAttempts: Number(e.target.value) || 999,
                               })
                             }
-                            className="mt-1 h-10 w-full rounded-[12px] border border-black/[0.06] bg-white px-2.5 text-sm font-bold text-[#15171c] tabular-nums outline-none focus:border-[#004aad]"
+                            className="mt-1 h-10 w-full rounded-[12px] border border-black/[0.06] bg-white px-2.5 text-xs font-bold text-[#15171c] tabular-nums outline-none focus:border-[#004aad]"
                           >
+                            <option value={999}>Unlimited</option>
                             <option value={1}>1</option>
                             <option value={2}>2</option>
                             <option value={3}>3</option>
+                            <option value={5}>5</option>
                           </select>
                         </label>
 

@@ -394,7 +394,7 @@ export function LandingPage() {
                       <span className="text-[#6e6c64]">Closed</span>
                     ) : session?.status === 'submitted' ? (
                       <span className="text-[#6e6c64]">
-                        Submitted ({session.attemptNumber ?? 1}/{cfg.maxAttempts})
+                        Attempt {session.attemptNumber ?? 1} done · Retake
                       </span>
                     ) : session?.status === 'expired' ? (
                       <span className="text-[#ba342a]">Expired</span>

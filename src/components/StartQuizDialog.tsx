@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
-import { countStudentAttempts, formatDurationMinutes } from '../lib/examSession';
+import { countStudentAttempts, formatDurationMinutes, isUnlimitedAttempts } from '../lib/examSession';
 import type { CourseConfig, CourseQuiz, StudentInfo } from '../types/exam';
 
 interface StartQuizDialogProps {
@@ -46,7 +46,8 @@ export function StartQuizDialog({
   const showIndexError = (indexTouched || submitAttempted) && !indexValid;
 
   const durationMinutes = courseConfig?.durationMinutes ?? course?.durationMinutes ?? 30;
-  const maxAttempts = courseConfig?.maxAttempts ?? 2;
+  const maxAttempts = courseConfig?.maxAttempts ?? 999;
+  const unlimited = isUnlimitedAttempts(maxAttempts);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -98,7 +99,7 @@ export function StartQuizDialog({
     setCheckingAttempts(true);
     try {
       const priorAttempts = await countStudentAttempts(course.slug, normalizedIndex, trimmedName);
-      if (priorAttempts >= maxAttempts) {
+      if (!unlimited && priorAttempts >= maxAttempts) {
         setAttemptLimitError(
           `Maximum ${maxAttempts} attempts reached for ${normalizedIndex || trimmedName}.`,
         );
@@ -139,7 +140,7 @@ export function StartQuizDialog({
               </h1>
               <p className="mt-1 text-sm font-semibold text-[#6e6c64] tabular-nums">
                 {formatDurationMinutes(durationMinutes)} · {course.questions.length} questions ·{' '}
-                {maxAttempts} attempts max
+                {unlimited ? 'Unlimited attempts' : `${maxAttempts} attempts max`}
               </p>
             </div>
             <button

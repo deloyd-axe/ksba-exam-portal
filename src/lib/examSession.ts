@@ -17,7 +17,11 @@ import {
   supabaseUpsertCourseConfigs,
 } from './supabaseRest';
 
-export const DEFAULT_MAX_ATTEMPTS = 2;
+export const DEFAULT_MAX_ATTEMPTS = 999;
+
+export function isUnlimitedAttempts(maxAttempts?: number): boolean {
+  return maxAttempts === undefined || maxAttempts <= 0 || maxAttempts >= 100;
+}
 
 const SESSION_PREFIX = 'ksb_exam_session_v1:';
 const SUBMISSIONS_KEY = 'ksb_exam_submissions_v1';
